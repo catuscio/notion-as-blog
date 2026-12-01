@@ -55,9 +55,9 @@
     scroll-padding-top: 7rem;
   }
   body {
-    @apply bg-background text-foreground antialiased break-all;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 }
 

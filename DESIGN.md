@@ -59,9 +59,9 @@ Notion-As-Blog should feel like a governed publishing surface: calm enough for l
 ### Rules
 
 - Keep body measure near `70ch` for prose and summaries.
-- Text wraps at character boundaries (`word-break: break-all`), including Korean syllables, rather than preserving whole words. Apply the same rule to OG titles; code blocks retain their whitespace formatting.
+- Body text uses normal Unicode line breaking: Korean can wrap between syllables, while Latin words stay intact. Use `overflow-wrap: anywhere` only as the emergency fallback for tokens wider than their container; code blocks retain their whitespace formatting.
 - Use `text-wrap: balance` or Tailwind balanced wrapping on display/title text.
-- Article paragraphs and list items use 1.5 line height; paragraph margins use `--space-4`. Short paragraphs use balanced wrapping to avoid a very short final line.
+- Article paragraphs and list items use 1.5 line height; paragraph margins use `--space-4`. Body paragraphs use normal wrapping across the available width; reserve balanced wrapping for headings, not prose.
 - Metadata uses medium weight and muted color; it should not compete with headings.
 
 ## 4. Spacing & Layout

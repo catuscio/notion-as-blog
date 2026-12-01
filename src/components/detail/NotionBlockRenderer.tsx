@@ -55,7 +55,7 @@ function ParagraphBlock({ block }: { block: NotionBlockWithChildren }) {
   if (block.type !== "paragraph") return null;
   const isEmpty = block.paragraph.rich_text.length === 0;
   return (
-    <p className="my-4 leading-normal text-balance">
+    <p className="my-4 leading-normal">
       {isEmpty ? <br /> : <RichText richText={block.paragraph.rich_text} />}
       <BlockChildren blocks={block.children} />
     </p>

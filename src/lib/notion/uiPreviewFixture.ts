@@ -96,7 +96,7 @@ export const uiPreviewBlocks = [
   { id: "preview-heading", type: "heading_1", heading_1: { rich_text: [previewText("A practical content structure")], is_toggleable: false } },
   { id: "preview-paragraph", type: "paragraph", paragraph: { rich_text: [previewText("The article shell keeps the reading column comfortable while supporting navigation stays close by. The same structure should work on mobile, tablet, and desktop screens.")] } },
   { id: "preview-heading-two", type: "heading_2", heading_2: { rich_text: [previewText("한국어 본문과 자연스러운 줄바꿈")], is_toggleable: false } },
-  { id: "preview-paragraph-two", type: "paragraph", paragraph: { rich_text: [previewText("한국어 문장과 English technical terms가 섞여 있어도 화면 밖으로 넘치거나 한 글자만 다음 줄로 떨어지지 않아야 합니다.")] } },
+  { id: "preview-paragraph-two", type: "paragraph", paragraph: { rich_text: [previewText("한국어 문장과 English technical terms가 섞여 있어도 화면 밖으로 넘치지 않아야 합니다. pstack의 statechart와 TypeScript는 단어 안에서 임의로 잘리지 않고, 한글은 필요한 지점에서 음절 단위로 자연스럽게 이어집니다.")] } },
   { id: "preview-equation", type: "equation", equation: { expression: "E = mc^2" } },
   { id: "preview-mermaid", type: "code", code: { language: "mermaid", rich_text: [previewText("flowchart LR\n  Draft --> Review --> Public")], caption: [] } },
 ] as unknown as NotionBlockWithChildren[];
