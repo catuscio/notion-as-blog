@@ -10,7 +10,7 @@ const contentSecurityPolicyReportOnly = [
   "font-src 'self' data:",
   "media-src 'self' https: blob:",
   "connect-src 'self' https:",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "frame-src 'self' https:",
 ].join("; ");
