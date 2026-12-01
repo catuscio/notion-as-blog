@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { RecentPostsSection } from "@/components/feed/RecentPostsSection";
 import { NewsletterCTA } from "@/components/feed/NewsletterCTA";
 import { BlogJsonLd } from "@/components/seo/JsonLd";
@@ -29,13 +29,11 @@ export default async function HomePage() {
     <div className="pt-12 pb-20">
       <BlogJsonLd url={brand.url} name={brand.title} description={brand.description} />
       {leadContent}
-      <Suspense>
-        <RecentPostsSection
-          posts={posts}
-          tags={tags}
-          prioritizeFirstImage={!hasPinnedPosts}
-        />
-      </Suspense>
+      <RecentPostsSection
+        posts={posts}
+        tags={tags}
+        prioritizeFirstImage={!hasPinnedPosts}
+      />
       <NewsletterCTA />
     </div>
   );

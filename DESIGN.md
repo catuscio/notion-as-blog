@@ -259,3 +259,7 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 - `--tag-active-color` blends 70% brand primary with 30% foreground in OKLab for readable small tag text in both themes. The underline retains the brand primary color.
 
 - Search keyboard shortcuts use full foreground text contrast at their small caption size.
+
+## Initial feed layout stability
+
+- Render the home post list in the initial server HTML. Do not wrap the complete feed in an empty Suspense fallback: delayed insertion moves the footer on mobile. Keep the search field’s existing fixed-size local loading placeholder.
