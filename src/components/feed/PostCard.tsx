@@ -21,7 +21,6 @@ export function PostCard({
   return (
     <Link
       href={`/${post.slug}`}
-      aria-label={post.title}
       className="group block rounded-lg ui-focus-ring"
     >
       <article className={`grid gap-6 border-b border-border py-6 ${post.thumbnail ? "md:grid-cols-[minmax(0,1fr)_12rem]" : ""}`}>

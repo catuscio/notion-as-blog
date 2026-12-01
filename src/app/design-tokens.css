@@ -1,4 +1,5 @@
 :root {
+  --tag-active-color: color-mix(in oklab, var(--primary) 70%, var(--foreground));
   --radius: 0.625rem;
   --social-github: #000;
   --social-icon-box: 2rem;

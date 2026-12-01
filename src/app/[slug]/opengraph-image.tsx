@@ -25,7 +25,12 @@ export const dynamicParams = true;
 const primary = `hsl(${brand.colors.light.primary})`;
 const primaryDark = `hsl(${brand.colors.dark.primary})`;
 
-const fontPromise = fetch(brand.fonts.og.url).then((res) => res.arrayBuffer());
+// Read once from the deployment bundle. A missing font fails route collection at build time.
+const fontBytes = readFileSync(join(process.cwd(), "public", brand.fonts.og.path));
+if (fontBytes.toString("ascii", 0, 4) !== "OTTO" && fontBytes.readUInt32BE(0) !== 0x00010000) {
+  throw new Error("OG font must be a valid local OpenType or TrueType file");
+}
+const fontData = new Uint8Array(fontBytes).buffer;
 
 export async function generateStaticParams() {
   const catalog = await getContentCatalog();
@@ -207,7 +212,7 @@ export default async function OgImage({
       fonts: [
         {
           name: brand.fonts.og.family,
-          data: await fontPromise,
+          data: fontData,
           style: "normal" as const,
           weight: 700 as const,
         },

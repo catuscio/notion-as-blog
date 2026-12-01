@@ -44,8 +44,10 @@ async function SearchResults({ query }: { query: string }) {
     );
   }
 
-  const allPosts = await getListedPosts();
-  const authorsMap = await getOptionalAuthorLookupMap();
+  const [allPosts, authorsMap] = await Promise.all([
+    getListedPosts(),
+    getOptionalAuthorLookupMap(),
+  ]);
   const results = searchPosts(allPosts, query).slice(0, brand.search.pageLimit);
 
   if (results.length === 0) {

@@ -30,9 +30,9 @@
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
-  &:hover, &:focus-visible { color: var(--primary); }
+  &:hover, &:focus-visible { color: var(--tag-active-color); }
   &[data-selected="true"] {
-    color: var(--primary);
+    color: var(--tag-active-color);
     border-block-end-color: var(--primary);
   }
 }

@@ -270,14 +270,14 @@ fonts: {
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+    path: "fonts/og/Pretendard-Bold.otf",
   },
 },
 ```
 
 - **sans** — 正文字体栈。添加名称不会下载字体，需要单独配置 CSS 和字体文件。
 - **mono** — 通过 `src/styles/jetbrains-mono.css` 加载 `public/fonts/jetbrains-mono` 中的自托管字体。更换字体时请同时更新两者。
-- **og** — 动态 OG 图片生成使用的字体（`.otf` 或 `.ttf` URL）
+- **og** — 动态 OG 图片使用的内置字体。`path` 相对于 `public/`，请将 `.otf`/`.ttf` 文件放入 `public/fonts/og`。无需外部字体请求；文件缺失或损坏会导致构建失败。升级旧配置时，请将 `og.url` 改为 `og.path`。
 
 ### 分类
 

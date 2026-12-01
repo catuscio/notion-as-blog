@@ -270,14 +270,14 @@ fonts: {
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+    path: "fonts/og/Pretendard-Bold.otf",
   },
 },
 ```
 
 - **sans** — 본문 폰트 스택. 이름을 추가해도 폰트가 다운로드되지는 않으므로 CSS와 폰트 파일을 별도로 설정하세요.
 - **mono** — `public/fonts/jetbrains-mono`의 자체 호스팅 폰트를 `src/styles/jetbrains-mono.css`에서 로드합니다. 폰트 변경 시 둘 다 수정하세요.
-- **og** — 동적 OG 이미지 생성에 사용하는 폰트 (`.otf` 또는 `.ttf` URL)
+- **og** — 동적 OG 이미지용 번들 폰트입니다. `path`는 `public/` 기준이며 `.otf`/`.ttf` 파일을 `public/fonts/og`에 넣으세요. 외부 폰트 요청 없이 로컬 파일을 읽고, 파일 누락·손상 시 빌드가 실패합니다. 기존 설정은 `og.url`을 `og.path`로 바꾸세요.
 
 ### 카테고리
 

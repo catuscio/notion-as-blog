@@ -202,10 +202,11 @@ function TodoBlock({ block }: { block: NotionBlockWithChildren }) {
       <input
         type="checkbox"
         checked={block.to_do.checked}
+        aria-labelledby={`todo-${block.id}`}
         readOnly
         className="mt-1.5 shrink-0"
       />
-      <span className={block.to_do.checked ? "line-through text-muted-foreground" : ""}>
+      <span id={`todo-${block.id}`} className={block.to_do.checked ? "line-through text-muted-foreground" : ""}>
         <RichText richText={block.to_do.rich_text} />
         <BlockChildren blocks={block.children} />
       </span>

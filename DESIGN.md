@@ -245,3 +245,17 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 
 - Home and paginated-home navigation sit below the shared post-list/sidebar grid and center across the entire content limiter, not just the narrower post column. Archive pagination uses the same shared PaginationNav primitive and centers across its content area.
 - Verify the pagination group center against the containing content limiter at 375, 768 and 1280px, including page 1 and page 2.
+
+## Carousel resource scheduling
+
+- Only the currently visible featured link participates in route prefetch. Keep adjacent image loading and all slide motion intact so navigation remains smooth.
+- Query-dependent tag, category and author archives render per request while retaining the shared Notion data cache.
+
+- OG images use a bundled Pretendard Bold font under `public/fonts/og`; font loading never makes a network request. Missing or invalid font assets fail the production build instead of falling back silently.
+
+## Accessible archive controls
+
+- Disabled pagination retains its layout but exposes a disabled link role. Post-card links derive their accessible name from visible content rather than overriding it with only the title.
+- `--tag-active-color` blends 70% brand primary with 30% foreground in OKLab for readable small tag text in both themes. The underline retains the brand primary color.
+
+- Search keyboard shortcuts use full foreground text contrast at their small caption size.

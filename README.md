@@ -270,14 +270,14 @@ fonts: {
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+    path: "fonts/og/Pretendard-Bold.otf",
   },
 },
 ```
 
 - **sans** — Body font stack. Adding a name does not download the font; configure its CSS and font files separately.
 - **mono** — Self-hosted code font, loaded by `src/styles/jetbrains-mono.css` from `public/fonts/jetbrains-mono`. Update both when changing the font.
-- **og** — Font used for dynamic OG image generation (`.otf` or `.ttf` URL)
+- **og** — Bundled font for dynamic OG images. `path` is relative to `public/`; keep `.otf`/`.ttf` files in `public/fonts/og`. No font network request is made. Missing/invalid fonts fail the build. When upgrading an older config, replace `og.url` with `og.path`.
 
 ### Categories
 

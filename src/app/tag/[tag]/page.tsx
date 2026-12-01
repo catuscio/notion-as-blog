@@ -4,7 +4,6 @@ import { FeedPageHeader } from "@/components/feed/FeedPageHeader";
 import { FeedPostList } from "@/components/feed/FeedPostList";
 import { BlogJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { getListedPosts } from "@/lib/notion/contentCatalog";
-import { getVisibleTagCounts } from "@/lib/notion/getTagCounts";
 import { getFeedData } from "@/lib/notion/getFeedData";
 import { brand } from "@/config/brand";
 import { copy } from "@/config/copy";
@@ -43,13 +42,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   });
 }
 
-export async function generateStaticParams() {
-  const posts = await getListedPosts();
-  const tags = getVisibleTagCounts(posts);
-  return tags
-    .filter((t) => posts.filter((p) => p.tags.includes(t.name)).length > 2)
-    .map((t) => ({ tag: t.name }));
-}
+// Query pagination must render per request; Notion data retains its shared cache.
+export const dynamic = "force-dynamic";
 
 export default async function TagPage(props: Props) {
   const { decoded, allPosts, posts, listing, tagUrl, description } = await getTagData(props);

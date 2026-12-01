@@ -94,7 +94,7 @@ export function SearchInput() {
           onFocus={() => setOpen(true)}
           onKeyDown={handleInputKeyDown}
         />
-        <kbd className="hidden lg:inline-flex text-[10px] text-muted-foreground/60 border border-border rounded px-1.5 py-0.5 ml-1 shrink-0">
+        <kbd className="hidden lg:inline-flex text-[10px] text-foreground border border-border rounded px-1.5 py-0.5 ml-1 shrink-0">
           {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       </div>

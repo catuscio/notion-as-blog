@@ -51,13 +51,13 @@ export async function runJourney(page, feature, base, capture) {
     await page.locator('li > a[href="/preview-workflow"]').waitFor({ state: 'visible' });
     await search().press('Enter');
     await page.waitForURL(base + '/search?q=workflow');
-    await page.getByRole('link', { name: title, exact: true }).waitFor({ state: 'visible' });
+    await page.locator('a[href="/preview-workflow"]:has(article)').waitFor({ state: 'visible' });
     await record('05-full-search', 'Clear, type workflow and press Enter without selection; full search page contains the result');
     await page.goto(base + '/search?q=workflow');
-    await page.getByRole('link', { name: title, exact: true }).waitFor({ state: 'visible' });
+    await page.locator('a[href="/preview-workflow"]:has(article)').waitFor({ state: 'visible' });
     await record('06-direct-search', 'Open the shareable search URL directly; the same result is present');
   } else if (feature === 'reading') {
-    await page.getByRole('link', { name: title, exact: true }).click();
+    await page.locator('a[href="/preview-workflow"]:has(article)').click();
     await page.waitForURL(base + '/preview-workflow');
     await settledArticle();
     await record('02-article', 'Click the article from Recent Posts; complete title, Korean body, math and diagram render');
@@ -71,16 +71,16 @@ export async function runJourney(page, feature, base, capture) {
   } else if (feature === 'browse') {
     await page.getByRole('link', { name: 'Product', exact: true }).first().click();
     await page.waitForURL(base + '/category/product');
-    await page.getByRole('link', { name: title, exact: true }).waitFor({ state: 'visible' });
-    check(await page.getByRole('link', { name: '한국어 제목과 긴 본문을 위한 반응형 레이아웃', exact: true }).count() === 0, 'Category contains an unrelated post');
+    await page.locator('a[href="/preview-workflow"]:has(article)').waitFor({ state: 'visible' });
+    check(await page.locator('a[href="/preview-korean"]:has(article)').count() === 0, 'Category contains an unrelated post');
     await record('02-category', 'Choose Product in header; only Product posts appear');
     await home();
     await page.locator('aside a[href="/tag/Guides"]').click();
     await page.waitForURL(base + '/tag/Guides');
-    await page.getByRole('link', { name: title, exact: true }).waitFor({ state: 'visible' });
+    await page.locator('a[href="/preview-workflow"]:has(article)').waitFor({ state: 'visible' });
     await record('03-tag', 'Choose Guides in the tag sidebar; matching articles appear');
     await page.goto(base + '/tag/Guides');
-    await page.getByRole('link', { name: title, exact: true }).waitFor({ state: 'visible' });
+    await page.locator('a[href="/preview-workflow"]:has(article)').waitFor({ state: 'visible' });
     await record('04-direct-tag', 'Open the shareable tag URL directly');
   } else if (feature === 'appearance') {
     const toggle = page.getByRole('button', { name: 'Toggle theme' });

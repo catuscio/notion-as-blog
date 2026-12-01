@@ -13,7 +13,6 @@ const contentSecurityPolicyReportOnly = [
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
   "style-src 'self' 'unsafe-inline'",
   "frame-src 'self' https:",
-  "upgrade-insecure-requests",
 ].join("; ");
 
 const securityHeaders = [
@@ -40,6 +39,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/*/opengraph-image*": ["./public/fonts/og/**/*"],
+  },
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
   headers: async () => [

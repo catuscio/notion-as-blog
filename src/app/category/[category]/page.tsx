@@ -41,11 +41,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   });
 }
 
-export async function generateStaticParams() {
-  return brand.categories.map((cat) => ({
-    category: cat.slug,
-  }));
-}
+// Query pagination must render per request; Notion data retains its shared cache.
+export const dynamic = "force-dynamic";
 
 export default async function CategoryPage(props: Props) {
   const { cat, posts, listing, categoryUrl } = await getCategoryData(props);

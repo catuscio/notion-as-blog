@@ -24,6 +24,14 @@ export function AnimatedReveal({
     el.style.opacity = "0";
     el.style.transform = "translateY(24px)";
 
+    const unlockParent = () => {
+      const parent = el.parentElement;
+      if (parent) {
+        parent.classList.remove("overflow-hidden");
+        parent.classList.add("overflow-y-auto");
+      }
+    };
+
     // Reveal after delay
     const timer = setTimeout(() => {
       el.style.transition = "opacity 600ms ease-out, transform 600ms ease-out";
@@ -31,17 +39,14 @@ export function AnimatedReveal({
       el.style.transform = "translateY(0)";
 
       if (unlockOverflowParent) {
-        el.addEventListener("transitionend", () => {
-          const parent = el.parentElement;
-          if (parent) {
-            parent.classList.remove("overflow-hidden");
-            parent.classList.add("overflow-y-auto");
-          }
-        }, { once: true });
+        el.addEventListener("transitionend", unlockParent, { once: true });
       }
     }, delay);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener("transitionend", unlockParent);
+    };
   }, [delay, unlockOverflowParent]);
 
   return <div ref={ref}>{children}</div>;

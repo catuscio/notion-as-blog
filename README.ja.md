@@ -270,14 +270,14 @@ fonts: {
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+    path: "fonts/og/Pretendard-Bold.otf",
   },
 },
 ```
 
 - **sans** — 本文のフォントスタック。名前の追加だけではフォントを取得しないため、CSS とフォントファイルを別途設定してください。
 - **mono** — `public/fonts/jetbrains-mono` の自己ホストフォントを `src/styles/jetbrains-mono.css` から読み込みます。変更時は両方を更新してください。
-- **og** — 動的 OG 画像生成に使うフォント（`.otf` または `.ttf` URL）
+- **og** — 動的 OG 画像用の同梱フォントです。`path` は `public/` からの相対パスで、`.otf`/`.ttf` を `public/fonts/og` に配置します。フォントの外部通信は不要で、ファイルの欠落・破損時はビルドが失敗します。旧設定の `og.url` は `og.path` に変更してください。
 
 ### カテゴリ
 

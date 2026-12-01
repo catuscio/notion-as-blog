@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "audit:dependencies": "node scripts/dependency-audit.mjs",
     "test:browser": "node scripts/security-browser.test.mjs",
-    "test:seo": "node --no-warnings --experimental-loader ./scripts/typescript-loader.mjs --test scripts/listing-state.test.mjs scripts/seo-content-links.test.mjs scripts/content-lookup.test.mjs"
+    "test:seo": "node --no-warnings --experimental-loader ./scripts/typescript-loader.mjs --test scripts/listing-state.test.mjs scripts/seo-content-links.test.mjs scripts/content-lookup.test.mjs",
+    "prebuild": "node --no-warnings --experimental-loader ./scripts/typescript-loader.mjs scripts/check-og-font.mjs"
   },
   "dependencies": {
     "@notionhq/client": "5.32.0",

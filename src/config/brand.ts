@@ -226,7 +226,7 @@ export const brand = {
     },
     og: {
       family: "Pretendard",
-      url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+      path: "fonts/og/Pretendard-Bold.otf",
     },
   },
 

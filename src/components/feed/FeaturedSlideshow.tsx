@@ -150,6 +150,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
           <Link
             key={p.id}
             href={`/${p.slug}`}
+            prefetch={i === current ? null : false}
             aria-hidden={i !== current}
             tabIndex={i !== current ? -1 : undefined}
             className={`${hasImages ? "absolute inset-0" : "relative [grid-area:1/1]"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${p.thumbnail ? "focus-visible:ring-white" : "focus-visible:ring-ring"} ${slideClass(i)}`}

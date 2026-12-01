@@ -4,7 +4,7 @@ import { AuthorHeader } from "@/components/feed/AuthorHeader";
 import { FeedPostList } from "@/components/feed/FeedPostList";
 import { PersonJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { getListedPosts } from "@/lib/notion/contentCatalog";
-import { getAllAuthors, getOptionalAllAuthors } from "@/lib/notion/getAuthors";
+import { getAllAuthors } from "@/lib/notion/getAuthors";
 import { getFeedData } from "@/lib/notion/getFeedData";
 import { filterPostsByAuthor } from "@/lib/notion/contentQueries";
 import { brand } from "@/config/brand";
@@ -49,10 +49,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   });
 }
 
-export async function generateStaticParams() {
-  const authors = await getOptionalAllAuthors();
-  return authors.map((a) => ({ name: a.name }));
-}
+// Query pagination must render per request; Notion data retains its shared cache.
+export const dynamic = "force-dynamic";
 
 export default async function AuthorPage(props: Props) {
   const { author, posts, listing, authorUrl } = await getAuthorData(props);

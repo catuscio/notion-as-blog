@@ -26,7 +26,7 @@ The build/server receive a fresh environment containing only PATH/HOME/TMPDIR/Sy
 - `NEXT_TELEMETRY_DISABLED=1` disables Next telemetry.
 - An HTTP diagnostics observer records outgoing request origins/methods, without headers, query strings or bodies.
 
-No database or migrations are needed. The fixture includes three primary articles, eleven archive pagination articles, two author profiles, a public reference Page, About, link-only content, private/draft sentinels, Korean text, KaTeX and Mermaid. Dependency installation contacts the npm registry; OG generation downloads the configured public font. Preview mode is **not offline**. Doctor fails if observed Node HTTP traffic contacts `api.notion.com`. Diagnostics observe Undici requests, not arbitrary OS traffic.
+No database or migrations are needed. The fixture includes three primary articles, eleven archive pagination articles, two author profiles, a public reference Page, About, link-only content, private/draft sentinels, Korean text, KaTeX and Mermaid. Dependency installation contacts the npm registry; OG generation reads the configured bundled font from public/fonts/og without a network request. Preview mode is **not offline**. Doctor fails if observed Node HTTP traffic contacts `api.notion.com`. Diagnostics observe Undici requests, not arbitrary OS traffic.
 
 Ready means the owned process listens on the recorded loopback port and `/api/search?q=workflow` returns exactly the seeded article. A startup log alone is insufficient. Logs and `run.json` live at `artifacts/verification/$RUN_ID/`. Launch failure cleans its own scratch/process and retains logs.
 

@@ -33,7 +33,7 @@ export function PaginationNav({
   return (
     <nav aria-label="Pagination" className="flex items-center justify-center gap-1 mt-12">
       {currentPage <= 1 ? (
-        <span className={disabledButtonClass} aria-label="Previous page" aria-disabled="true">
+        <span role="link" className={disabledButtonClass} aria-label="Previous page" aria-disabled="true">
           <ChevronLeft size={18} />
         </span>
       ) : (
@@ -78,7 +78,7 @@ export function PaginationNav({
       )}
 
       {currentPage >= totalPages ? (
-        <span className={disabledButtonClass} aria-label="Next page" aria-disabled="true">
+        <span role="link" className={disabledButtonClass} aria-label="Next page" aria-disabled="true">
           <ChevronRight size={18} />
         </span>
       ) : (

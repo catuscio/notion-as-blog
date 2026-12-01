@@ -12,6 +12,13 @@ const checks = [];
 try {
   const raw = await browser.newContext({ javaScriptEnabled: false });
   const page = await raw.newPage();
+  // Low-count and empty tags must not fall back from static to dynamic at runtime.
+  for (const route of ['/tag/Components', '/tag/Archive', '/tag/missing', '/category/development', '/author/Alice']) {
+    const response = await page.goto(base + route);
+    assert.equal(response.status(), 200, route);
+    assert.ok(!(await page.content()).includes('DYNAMIC_SERVER_USAGE'), route);
+    checks.push({ route, check: 'cold archive navigation renders successfully' });
+  }
   for (const route of ['/category/development?page=2', '/tag/Archive?page=2', '/series/Archive?page=2', '/author/Alice?page=2']) {
     const response = await page.goto(base + route);
     assert.equal(response.status(), 200, route);
