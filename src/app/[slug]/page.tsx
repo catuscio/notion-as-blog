@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getContentDetail } from "@/lib/notion/contentDetail";
 import { getContentCatalog } from "@/lib/notion/contentCatalog";
+import { selectAccessibleContent } from "@/lib/notion/contentQueries";
 import { getContentRobots } from "@/lib/contentMetadata";
 import { getOptionalAuthorsByPeopleIds } from "@/lib/notion/getAuthors";
 import { PostHeader, PostHeaderMeta } from "@/components/detail/PostHeader";
@@ -23,16 +24,12 @@ import type { Author } from "@/types";
 import type { ContentDetailData } from "@/lib/notion/contentDetail";
 import type { Metadata } from "next";
 
-async function getContentAuthors(authorIds: string[]): Promise<Author[]> {
-  return getOptionalAuthorsByPeopleIds(authorIds);
-}
-
 async function getContentPageData(slug: string): Promise<
   (ContentDetailData & { authors: Author[] }) | null
 > {
   const detail = await getContentDetail(slug);
   if (!detail) return null;
-  const authors = await getContentAuthors(detail.content.authorIds);
+  const authors = await getOptionalAuthorsByPeopleIds(detail.content.authorIds);
   return { ...detail, authors };
 }
 
@@ -42,16 +39,9 @@ type Props = {
 
 export const dynamicParams = true;
 
-async function findAccessibleContent(slug: string) {
-  const catalog = await getContentCatalog();
-  return catalog.detailAccessiblePosts.find((p) => p.slug === slug)
-    ?? catalog.detailAccessiblePages.find((p) => p.slug === slug)
-    ?? null;
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = await findAccessibleContent(slug);
+  const post = selectAccessibleContent(await getContentCatalog(), slug);
   if (!post) return { title: copy.notFound.title };
 
   const postUrl = `${brand.url}/${post.slug}`;
@@ -66,11 +56,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: post.title,
       description: post.summary,
-      type: "article",
-      publishedTime: post.date,
-      modifiedTime: post.lastEditedTime,
-      section: post.category || undefined,
-      authors: post.author.split(", ").filter(Boolean),
+      ...(post.type === "Post" ? {
+        type: "article" as const,
+        publishedTime: post.date,
+        modifiedTime: post.lastEditedTime,
+        section: post.category || undefined,
+        authors: post.author.split(",").map((name) => name.trim()).filter(Boolean),
+      } : { type: "website" as const }),
       url: postUrl,
       images: [{ url: `/${post.slug}/opengraph-image`, width: 1200, height: 630, alt: post.title }],
     },

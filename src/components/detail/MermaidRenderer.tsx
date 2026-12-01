@@ -41,7 +41,7 @@ export function MermaidRenderer({ code }: MermaidRendererProps) {
     };
   }, [code, resolvedTheme, uniqueId]);
 
-  if (error) {
+  if (error || !svg) {
     return (
       <div className="my-4 rounded-xl border border-border overflow-hidden max-w-[calc(100vw-3rem)]">
         <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">

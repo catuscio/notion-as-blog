@@ -1,4 +1,4 @@
-import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { ArticleJsonLd, BreadcrumbJsonLd, JsonLdScript } from "@/components/seo/JsonLd";
 import { brand, getCategorySlug } from "@/config/brand";
 import { copy } from "@/config/copy";
 import type { ContentItem, Author } from "@/types";
@@ -39,15 +39,26 @@ export function PostJsonLd({
   const authorData = authors.length > 0
     ? authors.map((a) => ({
         name: a.name,
-        url: a.socials.website || a.socials.github || undefined,
+        url: `${brand.url}/author/${encodeURIComponent(a.name)}`,
         image: a.avatar || undefined,
         jobTitle: a.role || undefined,
       }))
-    : [{ name: post.author }];
+    : post.author.split(",").map((name) => name.trim()).filter(Boolean).map((name) => ({ name }));
 
   return (
     <>
-      <ArticleJsonLd
+      {post.type === "Page" ? (
+        <JsonLdScript data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "@id": postUrl,
+          url: postUrl,
+          name: post.title,
+          description: post.summary,
+          inLanguage: brand.lang,
+          ...(post.lastEditedTime && { dateModified: post.lastEditedTime }),
+        }} />
+      ) : <ArticleJsonLd
         title={post.title}
         description={post.summary}
         url={postUrl}
@@ -60,8 +71,8 @@ export function PostJsonLd({
         readingTimeMinutes={readingTime}
         seriesName={seriesName}
         seriesUrl={seriesUrl}
-        positionInSeries={positionInSeries}
-      />
+        positionInSeries={positionInSeries && positionInSeries > 0 ? positionInSeries : undefined}
+      />}
       <BreadcrumbJsonLd items={breadcrumbItems} />
     </>
   );

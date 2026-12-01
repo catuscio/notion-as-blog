@@ -6,6 +6,7 @@ import { copy } from "@/config/copy";
 export const metadata: Metadata = {
   title: copy.notFound.title,
   description: copy.notFound.description,
+  alternates: { canonical: null },
   robots: { index: false, follow: true },
 };
 

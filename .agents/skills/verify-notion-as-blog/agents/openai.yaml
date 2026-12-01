@@ -1,0 +1,6 @@
+interface:
+  display_name: "Verify Notion-As-Blog"
+  short_description: "Launch isolated preview and verify real browser journeys"
+  default_prompt: "Use $verify-notion-as-blog to verify the changed behavior and retain evidence."
+policy:
+  allow_implicit_invocation: true

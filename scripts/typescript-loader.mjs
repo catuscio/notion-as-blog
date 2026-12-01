@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
+import { stripTypeScriptTypes } from "node:module";
 
 export async function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith("@/")) {
@@ -25,13 +25,7 @@ export async function load(url, context, nextLoad) {
   }
 
   const source = await readFile(fileURLToPath(url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ES2022,
-    },
-    fileName: fileURLToPath(url),
-  });
+  const outputText = stripTypeScriptTypes(source, { mode: "strip", sourceUrl: url });
 
   return {
     format: "module",

@@ -1,6 +1,6 @@
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 
-export type Properties = PageObjectResponse["properties"];
+type Properties = PageObjectResponse["properties"];
 export type PropertyValue = Properties[string];
 
 export function getRichTextPlain(prop: PropertyValue | undefined): string {

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { resolveListing, listingUrl, type ListingSearchParams } from "@/lib/listingState";
 import { notFound } from "next/navigation";
 import { AuthorHeader } from "@/components/feed/AuthorHeader";
 import { FeedPostList } from "@/components/feed/FeedPostList";
@@ -14,33 +14,38 @@ import { createListingMetadata } from "@/lib/listingMetadata";
 import type { Metadata } from "next";
 
 type Props = {
+  searchParams: Promise<ListingSearchParams>;
   params: Promise<{ name: string }>;
 };
 
-async function getAuthorFromRoute(name: string) {
+async function getAuthorData({ params, searchParams }: Props) {
+  const { name } = await params;
   const decoded = safeDecode(name);
   const authors = await getAllAuthors();
-  return authors.find((a) => a.name === decoded) ?? null;
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { name } = await params;
-  const author = await getAuthorFromRoute(name);
-  if (!author) return { title: copy.notFound.title };
+  const author = authors.find((candidate) => candidate.name === decoded);
+  if (!author) notFound();
 
   const allPosts = await getListedPosts();
-  const count = filterPostsByAuthor(allPosts, author.peopleIds).length;
+  const posts = filterPostsByAuthor(allPosts, author.peopleIds);
+  const listing = resolveListing(posts, await searchParams, brand.postsPerPage);
+  if (!listing) notFound();
 
   const authorUrl = `${brand.url}/author/${encodeURIComponent(author.name)}`;
   const description = author.bio || copy.author.descriptionFallback(brand.name, author.name);
 
+  return { author, posts, listing, authorUrl, description };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { author, posts, listing, authorUrl, description } = await getAuthorData(props);
   return createListingMetadata({
     title: author.name,
     socialTitle: `${author.name} — ${brand.name}`,
     description,
-    url: authorUrl,
+    url: listingUrl(authorUrl, listing),
+    page: listing.page,
     openGraphType: "profile",
-    robots: count <= 2 ? { index: false, follow: true } : undefined,
+    robots: listing.tag || posts.length <= 2 ? { index: false, follow: true } : undefined,
   });
 }
 
@@ -49,16 +54,10 @@ export async function generateStaticParams() {
   return authors.map((a) => ({ name: a.name }));
 }
 
-export default async function AuthorPage({ params }: Props) {
-  const { name } = await params;
-  const author = await getAuthorFromRoute(name);
-  if (!author) notFound();
-
-  const allPosts = await getListedPosts();
-  const posts = filterPostsByAuthor(allPosts, author.peopleIds);
+export default async function AuthorPage(props: Props) {
+  const { author, posts, listing, authorUrl } = await getAuthorData(props);
   const { tags, authorsMap } = await getFeedData(posts);
 
-  const authorUrl = `${brand.url}/author/${encodeURIComponent(author.name)}`;
   const sameAs = Object.values(author.socials).filter(Boolean) as string[];
 
   return (
@@ -76,9 +75,7 @@ export default async function AuthorPage({ params }: Props) {
         { name: author.name, url: authorUrl },
       ]} />
       <AuthorHeader author={author} />
-      <Suspense>
-        <FeedPostList posts={posts} tags={tags} authorsMap={authorsMap} />
-      </Suspense>
+      <FeedPostList listing={listing} tags={tags} authorsMap={authorsMap} />
     </div>
   );
 }

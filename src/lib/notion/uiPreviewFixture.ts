@@ -1,4 +1,4 @@
-import type { ContentItem } from "@/types";
+import type { ContentItem, Author } from "@/types";
 import { getListedPostsByDate, selectDetailAccessiblePosts, selectListedPages, selectDetailAccessiblePages } from "./contentQueries";
 import type { ContentCatalog } from "./contentCatalog";
 import type { NotionBlockWithChildren } from "./types";
@@ -59,6 +59,21 @@ const linkOnlyPage: ContentItem = {
 };
 const items: ContentItem[] = [
   ...posts,
+  ...Array.from({ length: 11 }, (_, index): ContentItem => ({
+    ...base,
+    id: `preview-archive-${index + 1}`,
+    slug: `preview-archive-${index + 1}`,
+    title: `Archive pagination example ${index + 1}`,
+    summary: "Seeded article for server-rendered archive verification.",
+    date: `2026-08-${String(20 - index).padStart(2, "0")}`,
+    category: "Development",
+    tags: ["Archive"],
+    series: "Archive",
+    author: "Alice, Bob",
+    authorIds: ["preview-person-alice", "preview-person-bob"],
+    pinned: false,
+  })),
+  { ...aboutPage, id: "preview-public-page", slug: "preview-public-page", title: "Public reference page", date: "", author: "" },
   aboutPage,
   linkOnlyPost,
   linkOnlyPage,
@@ -76,8 +91,22 @@ export const uiPreviewCatalog: ContentCatalog = {
 const previewText = (plain_text: string) => ({ type: "text", plain_text, href: null, annotations: {} });
 
 export const uiPreviewBlocks = [
+  { id: "preview-public-link", type: "link_to_page", link_to_page: { type: "page_id", page_id: "preview-public-page" } },
+  { id: "preview-hidden-link", type: "link_to_page", link_to_page: { type: "page_id", page_id: "preview-link-page" } },
   { id: "preview-heading", type: "heading_1", heading_1: { rich_text: [previewText("A practical content structure")], is_toggleable: false } },
   { id: "preview-paragraph", type: "paragraph", paragraph: { rich_text: [previewText("The article shell keeps the reading column comfortable while supporting navigation stays close by. The same structure should work on mobile, tablet, and desktop screens.")] } },
   { id: "preview-heading-two", type: "heading_2", heading_2: { rich_text: [previewText("한국어 본문과 자연스러운 줄바꿈")], is_toggleable: false } },
   { id: "preview-paragraph-two", type: "paragraph", paragraph: { rich_text: [previewText("한국어 문장과 English technical terms가 섞여 있어도 화면 밖으로 넘치거나 한 글자만 다음 줄로 떨어지지 않아야 합니다.")] } },
+  { id: "preview-equation", type: "equation", equation: { expression: "E = mc^2" } },
+  { id: "preview-mermaid", type: "code", code: { language: "mermaid", rich_text: [previewText("flowchart LR\n  Draft --> Review --> Public")], caption: [] } },
 ] as unknown as NotionBlockWithChildren[];
+
+export const uiPreviewAuthors: Author[] = ["Alice", "Bob"].map((name) => ({
+  id: `preview-author-${name.toLowerCase()}`,
+  name,
+  peopleIds: [`preview-person-${name.toLowerCase()}`],
+  avatar: "",
+  bio: "Author profile for archive verification.",
+  role: "Writer",
+  socials: {},
+}));

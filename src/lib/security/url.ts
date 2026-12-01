@@ -7,7 +7,7 @@ function cleanUrl(value: string) {
   return trimmed && !CONTROL_CHAR_PATTERN.test(trimmed) ? trimmed : null;
 }
 
-export function safeInternalPath(value: string, siteUrl: string): string | null {
+function safeInternalPath(value: string, siteUrl: string): string | null {
   const cleaned = cleanUrl(value);
   if (!cleaned || !cleaned.startsWith("/") || cleaned.startsWith("//")) {
     return null;

@@ -28,7 +28,7 @@
 
   <p>
     <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
     <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" />
     <img alt="Notion" src="https://img.shields.io/badge/Notion-CMS-000000?style=for-the-badge&logo=notion&logoColor=white" />
     <img alt="License" src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" />
@@ -75,7 +75,7 @@ Notion-As-Blog 可以把复制后的 Notion 模板变成一个面向生产环境
 - **Notion 作为 CMS** — 直接在 Notion 中撰写和管理文章。
 - **多作者支持** — 可选的 Authors data source，支持头像、简介、角色和社交链接。
 - **分类、标签和系列** — 支持分类页、标签筛选和系列文章上一篇/下一篇导航。
-- **全文搜索** — 内置搜索 API，支持即时下拉结果和独立搜索页。
+- **元数据搜索** — 搜索标题、摘要、分类、系列、作者、slug 和标签，并提供下拉结果及独立页面。不搜索文章正文。
 - **深色模式** — 使用轻量内置偏好设置 hook，支持跟随系统主题。
 - **SEO 优化** — Open Graph、动态 OG 图片、sitemap、robots.txt、RSS、canonical URL 和 Organization JSON-LD。
 - **稳定的 Notion 图片** — 使用签名图片代理处理会过期的 Notion 上传文件 URL。
@@ -83,7 +83,7 @@ Notion-As-Blog 可以把复制后的 Notion 模板变成一个面向生产环境
 - **响应式 UI** — 使用 Tailwind CSS 4 构建的移动优先布局。
 - **自定义品牌** — 可配置站点名称、logo、favicon、颜色、字体、页脚链接、社交链接、分类和文案。
 - **Docker 就绪** — 包含多阶段生产 Dockerfile 和 compose 示例。
-- **按需重新验证** — 通过受保护的 revalidation endpoint 立即刷新内容。
+- **按需重新验证** — 通过受保护的 revalidation endpoint 使内容缓存失效。
 
 ---
 
@@ -118,10 +118,12 @@ Notion-As-Blog 可以把复制后的 Notion 模板变成一个面向生产环境
 
 ### 5. 克隆并配置
 
+请使用 Node.js **26.14.0**（`.node-version`）和 npm **12.2.3**（`package.json` 中的 `packageManager`）。
+
 ```bash
 git clone https://github.com/catuscio/notion-as-blog.git
 cd notion-as-blog
-npm install
+npm ci
 cp .env.example .env.local
 ```
 
@@ -158,17 +160,22 @@ npm run dev
 
 | 字段 | 类型 | 必填 | 描述 |
 |---|---|---|---|
-| **title** | Title | 是 | 文章标题 |
+| **title** | Title | 有条件 | 文章标题 |
 | **slug** | Rich text | 否 | URL slug（例如 `my-first-post`）。为空时会根据页面 ID 自动生成 |
-| **status** | Select | 是 | 发布状态（见下文） |
+| **status** | Select | 否 | 发布状态（见下文） |
 | **type** | Select | 否 | `Post`（默认）或 `Page` |
-| **date** | Date | 是 | 发布日期。文章按此字段排序 |
-| **category** | Select | 是 | 必须与 `brand.ts` 中定义的分类名称一致 |
+| **date** | Date | 有条件 | 发布日期。文章按此字段排序 |
+| **category** | Select | 有条件 | 必须与 `brand.ts` 中定义的分类名称一致 |
 | **tags** | Multi-select | 否 | 用于筛选的自由标签（例如 `Next.js`、`React`） |
 | **series** | Select | 否 | 系列名称。选择相同系列的文章会被分组，并显示上一篇/下一篇导航 |
 | **author** | People | 否 | Notion 工作区成员。完整作者资料会通过 Authors data source 的 `people` 属性匹配 |
 | **summary** | Rich text | 否 | 显示在文章卡片和 SEO meta 中的简短描述 |
 | **thumbnail** | Files & media | 否 | 封面图片（上传文件或粘贴外部 URL） |
+| **pinned** | Checkbox | 否 | 在首页主视觉轮播中展示 Public 文章 |
+
+`Public` 和 `PublicOnDetail` 必须填写 `title`，`Post` 还必须填写 `date` 和 `category`。空的 `status` 默认为 `Draft`，空的 `type` 默认为 `Post`。非空且未知的 status/type 值会导致验证失败。
+
+可访问的 Post 和 Page 必须使用跨类型唯一的 slug。使用未经转义的单个 URL 路径段，不允许空白、斜杠、反斜杠、查询或片段字符、百分号转义、HTML 分隔符或控制字符。`.`、`..` 及 `search` 等应用路径为保留值；`about` 仅允许用于 `Page`。请参阅[完整验证规则](src/lib/notion/contentSlug.ts)。
 
 ### Status 值
 
@@ -179,7 +186,9 @@ npm run dev
 | `Draft` | 否 | 否 |
 | `Private` | 否 | 否 |
 
-`PublicOnDetail` 对 `Post` 和 `Page` 使用相同规则。它不会出现在信息流、搜索、分类、标签、系列、作者页面、RSS、站点地图、结构化数据、评论或构建时路由生成中。任何知道 URL 的人仍可访问和分享；敏感内容请使用身份验证。
+`PublicOnDetail` 对 `Post` 和 `Page` 使用相同规则。它不会出现在信息流、搜索、分类、标签、系列、作者页面、RSS、站点地图、内容专属结构化数据、评论或构建时路由生成中。任何知道 URL 的人仍可访问和分享；敏感内容请使用身份验证。
+
+`Draft` 和 `Private` 在本地服务器和预览部署中也无法访问。应用没有经过身份验证的 Draft 预览功能。请在 Notion 中检查草稿，或在本地服务器或受访问保护的预览部署中使用独立的测试数据源。仅将测试副本设置为 `Public`。
 
 ### Type 值
 
@@ -258,18 +267,16 @@ fonts: {
   },
   mono: {
     family: "JetBrains Mono",
-    cdn: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
-    preconnect: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/.../Pretendard-Bold.otf",
+    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
   },
 },
 ```
 
-- **sans** — 正文字体栈。非拉丁语言可在前面添加 Web 字体（例如 `'Pretendard, -apple-system, ...'`）
-- **mono** — 代码块等宽字体，通过 Google Fonts CDN 加载
+- **sans** — 正文字体栈。添加名称不会下载字体，需要单独配置 CSS 和字体文件。
+- **mono** — 通过 `src/styles/jetbrains-mono.css` 加载 `public/fonts/jetbrains-mono` 中的自托管字体。更换字体时请同时更新两者。
 - **og** — 动态 OG 图片生成使用的字体（`.otf` 或 `.ttf` URL）
 
 ### 分类
@@ -307,7 +314,7 @@ social: {
 当前页脚刻意保持简洁，由 `src/components/layout/Footer.tsx` 渲染。它会显示：
 
 - Home
-- About
+- About — 仅在存在 slug 为 `about`、状态为 `Public` 的 `Page` 时显示
 - Template，链接来自 `brand.templateUrl`
 - 任何 `brand.social` URL 不为空的社交图标
 
@@ -318,13 +325,13 @@ social: {
 ```ts
 keywords: ["Next.js", "blog", "frontend"],  // <meta name="keywords"> — 留空 [] 则不输出
 
-organization: {   // Google Knowledge Panel 使用的 Organization JSON-LD（可选）
+organization: {
   name: "Your Company",
   url: "https://your-domain.com",
-  logo: "/logo.png",
-  // ... address, contactPoint, sameAs, etc.
 },
 ```
+
+请将 `brand.url` 设置为生产站点的源地址，以生成正确的 canonical URL。Organization 的标志和社交资料来自 `brand.logo.png` 和 `brand.social`。结构化数据不保证搜索知识面板展示。
 
 ### Giscus 评论
 
@@ -410,14 +417,14 @@ NOTION_IMAGE_SIGNING_SECRET=optional-separate-secret
 
 ## 按需重新验证
 
-博客会缓存 Notion 数据以提升性能。当你在 Notion 中更新文章后，可以触发即时刷新：
+更新 Notion 后，可通过以下请求使内容缓存失效：
 
 ```bash
 curl -X POST https://your-domain.com/api/revalidate \
   -H "Authorization: Bearer YOUR_TOKEN_FOR_REVALIDATE"
 ```
 
-你也可以把它配置为 Notion automation，或来自外部服务的 webhook。如果不触发 revalidation，内容会每 30 分钟自动刷新。
+此端点使缓存失效，在下次请求时获取新内容。默认30分钟重新验证由请求触发，并非定时任务。未设置 `TOKEN_FOR_REVALIDATE` 时返回503，令牌错误时返回401。
 
 ---
 
@@ -430,23 +437,42 @@ curl -X POST https://your-domain.com/api/revalidate \
 3. 在 Project Settings → Environment Variables 添加环境变量
 4. 部署
 
+### 独立 Node.js 服务
+
+构建后将静态文件复制到 standalone 输出中，再启动服务。构建和运行时都需提供 Notion 凭据，并保持图片签名密钥一致。
+
+```bash
+npm run build
+mkdir -p .next/standalone/public .next/standalone/.next/static
+cp -R public/. .next/standalone/public/
+cp -R .next/static/. .next/standalone/.next/static/
+npm start
+```
+
 ### Docker
+
+使用 Docker BuildKit 和 Docker Compose v2。构建前，通过密钥管理工具或 shell 环境导出以下环境变量。构建和运行时的 `NOTION_API_KEY` 与 `NOTION_IMAGE_SIGNING_SECRET` 必须保持一致。签名密钥为空时使用 API 密钥。BuildKit 仅在构建命令中挂载密钥。不要通过 `--build-arg` 传递密钥。
 
 ```bash
 # 使用 docker compose 构建并运行
-docker compose up -d
+export NOTION_IMAGE_SIGNING_SECRET="${NOTION_IMAGE_SIGNING_SECRET:-}"
+docker compose up --build -d
 
 # 或手动构建（静态生成阶段需要 NOTION_API_KEY）
 docker build -t notion-as-blog \
-  --build-arg NOTION_API_KEY=your_key \
-  --build-arg NOTION_DATA_SOURCE_ID=your_data_source_id \
+  --secret id=NOTION_API_KEY,env=NOTION_API_KEY \
+  --secret id=NOTION_IMAGE_SIGNING_SECRET,env=NOTION_IMAGE_SIGNING_SECRET \
+  --build-arg NOTION_DATA_SOURCE_ID="$NOTION_DATA_SOURCE_ID" \
+  --build-arg NOTION_AUTHORS_DATA_SOURCE_ID="$NOTION_AUTHORS_DATA_SOURCE_ID" \
+  --build-arg NEXT_PUBLIC_GA_ID="$NEXT_PUBLIC_GA_ID" \
   .
 docker run -p 3000:3000 \
-  -e NOTION_API_KEY=your_key \
-  -e NOTION_DATA_SOURCE_ID=your_data_source_id \
-  -e NOTION_AUTHORS_DATA_SOURCE_ID=your_authors_data_source_id \
-  -e TOKEN_FOR_REVALIDATE=your_revalidate_token \
-  -e NOTION_IMAGE_SIGNING_SECRET=your_image_signing_secret \
+  -e NOTION_API_KEY \
+  -e NOTION_DATA_SOURCE_ID \
+  -e NOTION_AUTHORS_DATA_SOURCE_ID \
+  -e TOKEN_FOR_REVALIDATE \
+  -e NOTION_IMAGE_SIGNING_SECRET \
+  -e NEXT_PUBLIC_GA_ID \
   -e NOTION_IMAGE_CACHE_SECONDS=3300 \
   notion-as-blog
 ```
@@ -464,6 +490,19 @@ docker run -p 3000:3000 \
 | `NOTION_IMAGE_SIGNING_SECRET` | 否 | 稳定 Notion 图片代理 URL 的 HMAC secret。未设置时默认使用 `NOTION_API_KEY` |
 | `NOTION_IMAGE_CACHE_SECONDS` | 否 | 代理 Notion 文件的 CDN cache TTL。上限为 3300 秒 |
 | `NEXT_PUBLIC_GA_ID` | 否 | Google Analytics measurement ID |
+
+---
+
+## 验证
+
+提交和部署前请运行以下检查。构建需要访问 Notion。浏览器验证步骤见[验证技能](.agents/skills/verify-notion-as-blog/SKILL.md)。
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
 ---
 

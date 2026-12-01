@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { NotionBlockWithChildren, NotionRichText } from "@/lib/notion/types";
 import { slugifyHeading } from "@/lib/format";
 import { notionColorClass } from "@/lib/notion/colorMap";
@@ -11,6 +12,7 @@ import { groupListItems } from "./groupListItems";
 import { EquationBlock } from "./EquationRenderer";
 import { BookmarkCard } from "./BookmarkCard";
 import { MermaidRenderer } from "./MermaidRenderer";
+import type { LinkedNotionBlock } from "@/lib/notion/contentLinks";
 
 /* ------------------------------------------------------------------ */
 /*  Block Children                                                     */
@@ -214,6 +216,7 @@ function TodoBlock({ block }: { block: NotionBlockWithChildren }) {
 function deriveImageAlt(src: string, caption?: NotionRichText[]): string {
   const captionText = caption?.map((t) => t.plain_text).join("") || "";
   if (captionText) return captionText;
+  if (src.startsWith("/api/notion-image?")) return "";
   try {
     const filename = decodeURIComponent(src.split("/").pop()?.split("?")[0] || "").replace(/[-_]/g, " ");
     const isUuidLike = /^[0-9a-f]{8}[ ][0-9a-f]{4}[ ]/i.test(filename);
@@ -453,15 +456,13 @@ function SyncedBlock({ block }: { block: NotionBlockWithChildren }) {
 }
 
 function LinkToPageBlock({ block }: { block: NotionBlockWithChildren }) {
-  if (block.type !== "link_to_page") return null;
-  const pageId =
-    block.link_to_page.type === "page_id" ? block.link_to_page.page_id : "";
-  if (!pageId) return null;
+  const link = (block as LinkedNotionBlock).publicPageLink;
+  if (!link) return null;
 
   return (
-    <div className="my-2 text-muted-foreground text-sm italic">
-      {copy.blocks.linkedPage}
-    </div>
+    <p className="my-2">
+      <Link href={link.href} className="text-primary underline underline-offset-2 ui-focus-ring">{link.title}</Link>
+    </p>
   );
 }
 
@@ -524,6 +525,7 @@ function renderBlock(block: NotionBlockWithChildren) {
     case "link_preview":
       return <LinkPreviewBlock key={block.id} block={block} />;
     case "link_to_page":
+    case "child_page":
       return <LinkToPageBlock key={block.id} block={block} />;
     case "embed":
       return <EmbedBlock key={block.id} block={block} />;
@@ -535,7 +537,7 @@ function renderBlock(block: NotionBlockWithChildren) {
       return <SyncedBlock key={block.id} block={block} />;
     case "equation":
       return <EquationBlock key={block.id} expression={block.equation.expression} />;
-    // table_of_contents, breadcrumb, child_page, child_database — intentionally ignored
+    // table_of_contents, breadcrumb, child_database — intentionally ignored
     default:
       return null;
   }

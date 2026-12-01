@@ -31,6 +31,14 @@ export function selectDetailAccessiblePages(items: ContentItem[]): ContentItem[]
   return items.filter((item) => item.type === "Page" && isDetailAccessible(item));
 }
 
+export function selectAccessibleContent(
+  catalog: { detailAccessiblePosts: ContentItem[]; detailAccessiblePages: ContentItem[] },
+  slug: string,
+): ContentItem | undefined {
+  return catalog.detailAccessiblePosts.find((item) => item.slug === slug)
+    ?? catalog.detailAccessiblePages.find((item) => item.slug === slug);
+}
+
 export function getRelatedPosts(
   post: ContentItem,
   allPosts: ContentItem[],

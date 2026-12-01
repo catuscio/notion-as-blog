@@ -17,3 +17,7 @@
 
 - Prefer Aside CLI (`aside`, or the executable path provided by the user) for browser tasks. Read aside guide before first use and aside guide repl before direct DOM/screenshot control.
 - Preserve the existing profile/settings and default Guard permissions. Fall back to another browser tool only if Aside is unavailable, fails, or lacks the needed capability, and explain the fallback.
+
+## Commit messages
+
+- Write every commit message in English.

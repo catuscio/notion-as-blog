@@ -1,7 +1,7 @@
 import { brand } from "@/config/brand";
 
 /** URL-safe slug from arbitrary text. Generic utility usable beyond headings. */
-export function slugify(text: string): string {
+function slugify(text: string): string {
   return text
     .trim()
     .toLowerCase()

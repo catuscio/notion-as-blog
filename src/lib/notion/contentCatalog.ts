@@ -10,6 +10,8 @@ import {
 } from "./contentQueries";
 import { brand } from "@/config/brand";
 import type { ContentItem } from "@/types";
+import { assertUniqueContentSlugs } from "./contentSlug";
+import { createContentLinkTargets } from "./contentLinks";
 
 export const NOTION_CONTENT_CACHE_TAG = "notion-content";
 
@@ -20,7 +22,9 @@ async function fetchContentFromNotion(): Promise<ContentItem[]> {
   }
 
   const pages = await queryDataSourcePages(dataSourceId);
-  return pages.map(mapNotionPageToContent);
+  const items = pages.map(mapNotionPageToContent);
+  assertUniqueContentSlugs(items);
+  return items;
 }
 
 const getCachedContent = unstable_cache(
@@ -56,4 +60,12 @@ export const getContentCatalog = createSingleFlight(async (): Promise<ContentCat
 /** Content that may appear in feeds, search, navigation, and discovery surfaces. */
 export async function getListedPosts(): Promise<ContentItem[]> {
   return (await getContentCatalog()).listedPosts;
+}
+
+export async function getContentLinkTargets() {
+  if (process.env.BLOG_UI_PREVIEW === "1" && process.env.NOTION_API_KEY === "preview") {
+    const catalog = await getContentCatalog();
+    return createContentLinkTargets([...catalog.detailAccessiblePosts, ...catalog.detailAccessiblePages]);
+  }
+  return createContentLinkTargets(await getCachedContent());
 }

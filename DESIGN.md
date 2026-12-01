@@ -59,6 +59,7 @@ Notion-As-Blog should feel like a governed publishing surface: calm enough for l
 ### Rules
 
 - Keep body measure near `70ch` for prose and summaries.
+- Text wraps at character boundaries (`word-break: break-all`), including Korean syllables, rather than preserving whole words. Apply the same rule to OG titles; code blocks retain their whitespace formatting.
 - Use `text-wrap: balance` or Tailwind balanced wrapping on display/title text.
 - Article paragraphs and list items use 1.5 line height; paragraph margins use `--space-4`. Short paragraphs use balanced wrapping to avoid a very short final line.
 - Metadata uses medium weight and muted color; it should not compete with headings.
@@ -221,6 +222,7 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 
 - Next/autoplay reveals the next slide from the left and sends the outgoing slide to the right. Previous reverses the direction. A rightward swipe advances next; leftward swipe goes previous. Retain arrow keys, swipe, indicators, pause-on-focus/hover/touch and reduced-motion instant updates.
 - `--motion-slide: 500ms` governs both incoming and outgoing animations. Only transform/opacity change; no moving text within a slide. Keep inactive slides out of focus and accessibility order.
+- During a slide transition, navigation controls expose a disabled state. Cancelled touch gestures release the autoplay pause. Indicators expose the selected slide with `aria-current`.
 
 ## Cleanup rules
 
@@ -231,7 +233,7 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 
 ## Cached archive rendering
 
-- Archive lists and pagination render the first page in cached HTML. URL query synchronization suspends independently with an empty fallback, preserving native links and existing interactions. Query filters/page numbers apply after hydration; direct query URLs initially provide the same canonical first-page HTML.
+- Archive lists resolve page and tag query parameters on the server. Native pagination links preserve filters; a direct URL renders its selected slice before hydration and declares its own canonical. Invalid page numbers return the existing not-found state. Filter combinations are noindex.
 - Keep the existing Notion data cache and ISR lifetimes; do not fetch Notion during client filter/pagination interaction.
 
 ## Related writing and media

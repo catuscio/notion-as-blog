@@ -1,0 +1,210 @@
+[
+  {
+    "name": "@notionhq/client",
+    "registryName": "@notionhq/client",
+    "expected": "5.32.0",
+    "installed": "5.32.0",
+    "latest": "5.32.0",
+    "pass": true
+  },
+  {
+    "name": "class-variance-authority",
+    "registryName": "class-variance-authority",
+    "expected": "0.7.1",
+    "installed": "0.7.1",
+    "latest": "0.7.1",
+    "pass": true
+  },
+  {
+    "name": "clsx",
+    "registryName": "clsx",
+    "expected": "2.1.1",
+    "installed": "2.1.1",
+    "latest": "2.1.1",
+    "pass": true
+  },
+  {
+    "name": "feed",
+    "registryName": "feed",
+    "expected": "6.0.0",
+    "installed": "6.0.0",
+    "latest": "6.0.0",
+    "pass": true
+  },
+  {
+    "name": "katex",
+    "registryName": "katex",
+    "expected": "0.19.1",
+    "installed": "0.19.1",
+    "latest": "0.19.1",
+    "pass": true
+  },
+  {
+    "name": "lucide-react",
+    "registryName": "lucide-react",
+    "expected": "1.85.0",
+    "installed": "1.85.0",
+    "latest": "1.85.0",
+    "pass": true
+  },
+  {
+    "name": "mermaid",
+    "registryName": "mermaid",
+    "expected": "12.4.0",
+    "installed": "12.4.0",
+    "latest": "12.4.0",
+    "pass": true
+  },
+  {
+    "name": "next",
+    "registryName": "next",
+    "expected": "16.4.6",
+    "installed": "16.4.6",
+    "latest": "16.4.6",
+    "pass": true
+  },
+  {
+    "name": "radix-ui",
+    "registryName": "radix-ui",
+    "expected": "1.8.1",
+    "installed": "1.8.1",
+    "latest": "1.8.1",
+    "pass": true
+  },
+  {
+    "name": "react",
+    "registryName": "react",
+    "expected": "19.3.1",
+    "installed": "19.3.1",
+    "latest": "19.3.1",
+    "pass": true
+  },
+  {
+    "name": "react-dom",
+    "registryName": "react-dom",
+    "expected": "19.3.1",
+    "installed": "19.3.1",
+    "latest": "19.3.1",
+    "pass": true
+  },
+  {
+    "name": "sharp",
+    "registryName": "sharp",
+    "expected": "0.35.6",
+    "installed": "0.35.6",
+    "latest": "0.35.6",
+    "pass": true
+  },
+  {
+    "name": "tailwind-merge",
+    "registryName": "tailwind-merge",
+    "expected": "3.7.2",
+    "installed": "3.7.2",
+    "latest": "3.7.2",
+    "pass": true
+  },
+  {
+    "name": "undici",
+    "registryName": "undici",
+    "expected": "8.14.0",
+    "installed": "8.14.0",
+    "latest": "8.14.0",
+    "pass": true
+  },
+  {
+    "name": "@playwright/test",
+    "registryName": "@playwright/test",
+    "expected": "1.65.1",
+    "installed": "1.65.1",
+    "latest": "1.65.1",
+    "pass": true
+  },
+  {
+    "name": "@tailwindcss/postcss",
+    "registryName": "@tailwindcss/postcss",
+    "expected": "4.3.5",
+    "installed": "4.3.5",
+    "latest": "4.3.5",
+    "pass": true
+  },
+  {
+    "name": "@types/katex",
+    "registryName": "@types/katex",
+    "expected": "0.16.8",
+    "installed": "0.16.8",
+    "latest": "0.16.8",
+    "pass": true
+  },
+  {
+    "name": "@types/node",
+    "registryName": "@types/node",
+    "expected": "26.6.11",
+    "installed": "26.6.11",
+    "latest": "26.6.11",
+    "pass": true
+  },
+  {
+    "name": "@types/react",
+    "registryName": "@types/react",
+    "expected": "19.3.3",
+    "installed": "19.3.3",
+    "latest": "19.3.3",
+    "pass": true
+  },
+  {
+    "name": "@types/react-dom",
+    "registryName": "@types/react-dom",
+    "expected": "19.3.0",
+    "installed": "19.3.0",
+    "latest": "19.3.0",
+    "pass": true
+  },
+  {
+    "name": "@typescript/native",
+    "registryName": "typescript",
+    "expected": "7.0.2",
+    "installed": "7.0.2",
+    "latest": "7.0.2",
+    "pass": true
+  },
+  {
+    "name": "eslint",
+    "registryName": "eslint",
+    "expected": "10.16.0",
+    "installed": "10.16.0",
+    "latest": "10.16.0",
+    "pass": true
+  },
+  {
+    "name": "eslint-config-next",
+    "registryName": "eslint-config-next",
+    "expected": "16.4.6",
+    "installed": "16.4.6",
+    "latest": "16.4.6",
+    "pass": true
+  },
+  {
+    "name": "shadcn",
+    "registryName": "shadcn",
+    "expected": "4.23.1",
+    "installed": "4.23.1",
+    "latest": "4.23.1",
+    "pass": true
+  },
+  {
+    "name": "tailwindcss",
+    "registryName": "tailwindcss",
+    "expected": "4.3.5",
+    "installed": "4.3.5",
+    "latest": "4.3.5",
+    "pass": true
+  },
+  {
+    "name": "typescript",
+    "registryName": "@typescript/typescript6",
+    "expected": "6.0.2",
+    "installed": "6.0.2",
+    "latest": "6.0.2",
+    "pass": true
+  }
+]

@@ -1,4 +1,4 @@
-export type PaginationItem = number | "ellipsis";
+type PaginationItem = number | "ellipsis";
 
 export function getPaginationItems(currentPage: number, totalPages: number): PaginationItem[] {
   if (totalPages <= 7) {

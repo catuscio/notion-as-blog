@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brand } from "@/config/brand";
 import { getContentCatalog } from "@/lib/notion/contentCatalog";
+import { selectAccessibleContent } from "@/lib/notion/contentQueries";
 import { readNotionImageResizedAsBase64 } from "@/lib/notion/imageProxy";
+import { fetchPublicHttpUrl, readResponseBytes } from "@/lib/security/serverFetch";
 
 let logoSrc: string | null = null;
 try {
@@ -34,11 +36,14 @@ export async function generateStaticParams() {
 
 async function fetchThumbnail(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(brand.assets.ogFetchTimeoutMs) });
-    if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
+    const res = await fetchPublicHttpUrl(url, { signal: AbortSignal.timeout(brand.assets.ogFetchTimeoutMs) });
+    if (!res?.ok) {
+      await res?.body?.cancel();
+      return null;
+    }
+    const buf = await readResponseBytes(res, 10 * 1024 * 1024);
     const sharp = (await import("sharp")).default;
-    const resized = await sharp(buf)
+    const resized = await sharp(buf, { limitInputPixels: 40_000_000 })
       .resize(size.width, size.height, { fit: "cover" })
       .toFormat("png")
       .toBuffer();
@@ -56,8 +61,7 @@ export default async function OgImage({
   const { slug } = await params;
 
   const catalog = await getContentCatalog();
-  const post = catalog.detailAccessiblePosts.find((item) => item.slug === slug)
-    ?? catalog.detailAccessiblePages.find((item) => item.slug === slug);
+  const post = selectAccessibleContent(catalog, slug);
 
   if (!post) {
     return new Response(null, { status: 404 });
@@ -162,7 +166,7 @@ export default async function OgImage({
               lineHeight: 1.3,
               marginBottom: 24,
               maxWidth: 1000,
-              wordBreak: "keep-all",
+              wordBreak: "break-all",
             }}
           >
             {post.title.length > 60

@@ -1,31 +1,29 @@
-FROM node:20-alpine AS base
+# syntax=docker/dockerfile:1
+FROM node:26.14.0-alpine AS base
 
-# --- deps ---
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# --- build ---
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG NOTION_API_KEY
 ARG NOTION_DATA_SOURCE_ID
 ARG NOTION_AUTHORS_DATA_SOURCE_ID
 ARG NEXT_PUBLIC_GA_ID
 
-ENV NOTION_API_KEY=$NOTION_API_KEY
 ENV NOTION_DATA_SOURCE_ID=$NOTION_DATA_SOURCE_ID
 ENV NOTION_AUTHORS_DATA_SOURCE_ID=$NOTION_AUTHORS_DATA_SOURCE_ID
 ENV NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 
-RUN npm run build
+RUN --mount=type=secret,id=NOTION_API_KEY,env=NOTION_API_KEY,required=true \
+    --mount=type=secret,id=NOTION_IMAGE_SIGNING_SECRET,env=NOTION_IMAGE_SIGNING_SECRET \
+    npm run build
 
-# --- runner ---
 FROM base AS runner
 WORKDIR /app
 

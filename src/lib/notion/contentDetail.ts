@@ -1,7 +1,7 @@
 import { getContentCatalog } from "./contentCatalog";
 import { getPageBlocks } from "./getBlocks";
 import { enrichBookmarkOgInPlace } from "./ogMetadata";
-import { getRelatedPosts, getSeriesPosts } from "./contentQueries";
+import { getRelatedPosts, getSeriesPosts, selectAccessibleContent } from "./contentQueries";
 import { brand } from "@/config/brand";
 import type { ContentItem } from "@/types";
 import type { NotionBlockWithChildren } from "./types";
@@ -19,11 +19,6 @@ function extractTextFromBlocks(blocks: NotionBlockWithChildren[]): string {
   return parts.join(" ");
 }
 
-function estimateReadingTime(text: string): number {
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / brand.reading.wordsPerMinute));
-}
-
 export interface ContentDetailData {
   content: ContentItem;
   blocks: NotionBlockWithChildren[];
@@ -35,8 +30,7 @@ export interface ContentDetailData {
 
 export async function getContentDetail(slug: string): Promise<ContentDetailData | null> {
   const catalog = await getContentCatalog();
-  const content = catalog.detailAccessiblePosts.find((item) => item.slug === slug)
-    ?? catalog.detailAccessiblePages.find((item) => item.slug === slug);
+  const content = selectAccessibleContent(catalog, slug);
 
   if (!content) return null;
 
@@ -65,7 +59,7 @@ export async function getContentDetail(slug: string): Promise<ContentDetailData 
     seriesPosts: isPost && content.status === "Public"
       ? getSeriesPosts(content, catalog.listedPosts)
       : [],
-    readingTime: estimateReadingTime(text),
+    readingTime: Math.max(1, Math.ceil(wordCount / brand.reading.wordsPerMinute)),
     wordCount,
   };
 }

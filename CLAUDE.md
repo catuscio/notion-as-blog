@@ -96,7 +96,7 @@ All data fetches use `safeQuery(fn, fallback)` from `src/lib/notion/safeQuery.ts
 
 ### Shared Utilities (`src/lib/`)
 
-- **`format.ts`** — `formatDate(dateString, variant, locale)`, `slugify(text)`, `slugifyHeading(text, fallbackId)`
+- **`format.ts`** — `formatDate(dateString, variant, locale)`, `slugifyHeading(text, fallbackId)`; heading normalization stays private
 - **`safeDecode.ts`** — Safe `decodeURIComponent` wrapper (returns original on error)
 - **`postDate.ts`** — `getPostDate(post)` returns the display date (published or created)
 - **`getCategoryFromPath.ts`** — Extracts category from URL pathname

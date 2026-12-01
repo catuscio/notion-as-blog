@@ -28,7 +28,7 @@
 
   <p>
     <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
     <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" />
     <img alt="Notion" src="https://img.shields.io/badge/Notion-CMS-000000?style=for-the-badge&logo=notion&logoColor=white" />
     <img alt="License" src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" />
@@ -56,7 +56,7 @@ Notion-As-Blog turns a duplicated Notion template into a production-grade blog: 
 
 ## Preview
 
-Fresh screenshots are captured from the deployed documentation site.
+Screenshots were captured from the deployed documentation site.
 
 | Light | Dark |
 |:---:|:---:|
@@ -75,7 +75,7 @@ Fresh screenshots are captured from the deployed documentation site.
 - **Notion as CMS** — Write and manage posts directly in Notion.
 - **Multi-author support** — Optional Authors data source with avatars, bios, roles, and social links.
 - **Categories, tags, and series** — Organize posts with category pages, tag filtering, and previous/next series navigation.
-- **Full-text search** — Built-in search API with instant dropdown results and a dedicated search page.
+- **Metadata search** — Search titles, summaries, categories, series, authors, slugs, and tags, with dropdown results and a dedicated page. Article bodies are not searched.
 - **Dark mode** — System-aware theme switching with a small built-in preference hook.
 - **SEO optimized** — Open Graph, dynamic OG image generation, sitemap, robots.txt, RSS feed, canonical URLs, and Organization JSON-LD.
 - **Stable Notion images** — Signed image proxy for uploaded Notion files whose source URLs expire.
@@ -83,7 +83,7 @@ Fresh screenshots are captured from the deployed documentation site.
 - **Responsive UI** — Mobile-first layout styled with Tailwind CSS 4.
 - **Custom branding** — Configure name, logo, favicon, colors, fonts, footer links, social links, categories, and copy.
 - **Docker ready** — Multi-stage production Dockerfile and compose example.
-- **On-demand revalidation** — Refresh content immediately through a protected revalidation endpoint.
+- **On-demand revalidation** — Invalidate cached content through a protected revalidation endpoint.
 
 ---
 
@@ -118,10 +118,12 @@ Open the duplicated Posts database, connect your integration, then copy the Post
 
 ### 5. Clone and configure
 
+Use Node.js **26.14.0** (`.node-version`) and npm **12.2.3** (`packageManager` in `package.json`).
+
 ```bash
 git clone https://github.com/catuscio/notion-as-blog.git
 cd notion-as-blog
-npm install
+npm ci
 cp .env.example .env.local
 ```
 
@@ -158,17 +160,22 @@ Open [http://localhost:3000](http://localhost:3000) to see your blog.
 
 | Column | Type | Required | Description |
 |---|---|---|---|
-| **title** | Title | Yes | Post title |
+| **title** | Title | Conditional | Post title |
 | **slug** | Rich text | No | URL slug (e.g. `my-first-post`). Auto-generated from page ID if empty |
-| **status** | Select | Yes | Publishing status (see below) |
+| **status** | Select | No | Publishing status (see below) |
 | **type** | Select | No | `Post` (default) or `Page` |
-| **date** | Date | Yes | Publish date. Posts are sorted by this field |
-| **category** | Select | Yes | Must match a category name defined in `brand.ts` |
+| **date** | Date | Conditional | Publish date. Posts are sorted by this field |
+| **category** | Select | Conditional | Must match a category name defined in `brand.ts` |
 | **tags** | Multi-select | No | Freeform tags for filtering (e.g. `Next.js`, `React`) |
 | **series** | Select | No | Series name. Posts with the same selected series are grouped with previous/next navigation |
 | **author** | People | No | Notion workspace member(s). Rich author profiles are matched through the Authors data source `people` property |
 | **summary** | Rich text | No | Short description shown in post cards and SEO meta |
 | **thumbnail** | Files & media | No | Cover image (upload or paste an external URL) |
+| **pinned** | Checkbox | No | Show a Public Post in the home hero slideshow |
+
+For `Public` and `PublicOnDetail`, `title` is required; `Post` also requires `date` and `category`. Empty `status` defaults to `Draft`; empty `type` defaults to `Post`. Unknown non-empty status/type values fail validation.
+
+Accessible Posts and Pages must have unique slugs across both types. Use one unescaped URL segment: no whitespace, slashes, backslashes, query/fragment characters, percent escapes, HTML delimiters, or control characters. `.` and `..` and application routes such as `search` are reserved; `about` is allowed only for `Page`. See [the complete validation rules](src/lib/notion/contentSlug.ts).
 
 ### Status values
 
@@ -179,7 +186,9 @@ Open [http://localhost:3000](http://localhost:3000) to see your blog.
 | `Draft` | No | No |
 | `Private` | No | No |
 
-`PublicOnDetail` applies to both `Post` and `Page` content. It is excluded from feeds, search, category/tag/series/author pages, RSS, sitemap, structured data, comments, and build-time route generation. Anyone who knows the URL can still access and share it; use authentication for sensitive content.
+`PublicOnDetail` applies to both `Post` and `Page` content. It is excluded from feeds, search, category/tag/series/author pages, RSS, sitemap, content-specific structured data, comments, and build-time route generation. Anyone who knows the URL can still access and share it; use authentication for sensitive content.
+
+`Draft` and `Private` are also inaccessible on local and preview deployments. There is no authenticated Draft preview. Review drafts in Notion, or use a separate test data source on a local server or an access-protected preview deployment. Set only the test copy to `Public`.
 
 ### Type values
 
@@ -258,18 +267,16 @@ fonts: {
   },
   mono: {
     family: "JetBrains Mono",
-    cdn: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
-    preconnect: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/.../Pretendard-Bold.otf",
+    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
   },
 },
 ```
 
-- **sans** — Font stack for body text. Prepend a web font for non-Latin languages (e.g. `'Pretendard, -apple-system, ...'`)
-- **mono** — Monospace font for code blocks, loaded from Google Fonts CDN
+- **sans** — Body font stack. Adding a name does not download the font; configure its CSS and font files separately.
+- **mono** — Self-hosted code font, loaded by `src/styles/jetbrains-mono.css` from `public/fonts/jetbrains-mono`. Update both when changing the font.
 - **og** — Font used for dynamic OG image generation (`.otf` or `.ttf` URL)
 
 ### Categories
@@ -307,7 +314,7 @@ social: {
 The current footer is intentionally simple and is rendered by `src/components/layout/Footer.tsx`. It shows:
 
 - Home
-- About
+- About, only when a `Public` `Page` has the slug `about`
 - Template, linked from `brand.templateUrl`
 - Any social icons whose `brand.social` URL is not empty
 
@@ -318,13 +325,13 @@ If you need a larger footer navigation, edit `Footer.tsx` and keep the labels in
 ```ts
 keywords: ["Next.js", "blog", "frontend"],  // <meta name="keywords"> — leave [] to omit
 
-organization: {   // Organization JSON-LD for Google Knowledge Panel (optional)
+organization: {
   name: "Your Company",
   url: "https://your-domain.com",
-  logo: "/logo.png",
-  // ... address, contactPoint, sameAs, etc.
 },
 ```
+
+Set `brand.url` to the production origin for canonical URLs. Organization logo and social profiles come from `brand.logo.png` and `brand.social`. Structured data does not guarantee a search knowledge panel.
 
 ### Giscus Comments
 
@@ -410,14 +417,14 @@ External image URLs are rendered directly. If you set `NOTION_IMAGE_SIGNING_SECR
 
 ## On-Demand Revalidation
 
-The blog caches Notion data for performance. When you update a post in Notion, you can trigger an instant refresh:
+After updating Notion, invalidate the content cache:
 
 ```bash
 curl -X POST https://your-domain.com/api/revalidate \
   -H "Authorization: Bearer YOUR_TOKEN_FOR_REVALIDATE"
 ```
 
-You can also set this up as a Notion automation or a webhook from an external service. Without triggering revalidation, content refreshes automatically every 30 minutes.
+The endpoint invalidates cached content for the next request. Without it, the default 30-minute revalidation is request-driven, not a scheduled refresh. An unset `TOKEN_FOR_REVALIDATE` returns 503; an incorrect token returns 401.
 
 ---
 
@@ -430,23 +437,42 @@ You can also set this up as a Notion automation or a webhook from an external se
 3. Add environment variables in Project Settings → Environment Variables
 4. Deploy
 
+### Standalone Node.js
+
+Build, copy public assets into the standalone output, then start. Supply the Notion credentials at build time and runtime, using the same image signing secret.
+
+```bash
+npm run build
+mkdir -p .next/standalone/public .next/standalone/.next/static
+cp -R public/. .next/standalone/public/
+cp -R .next/static/. .next/standalone/.next/static/
+npm start
+```
+
 ### Docker
+
+Use Docker BuildKit and Docker Compose v2. Export the variables below from your secret manager or shell environment before building. Keep `NOTION_API_KEY` and `NOTION_IMAGE_SIGNING_SECRET` identical at build time and runtime. Leave the signing secret empty to use the API key. BuildKit mounts secrets only for the build command. Do not pass secrets with `--build-arg`.
 
 ```bash
 # Build and run with docker compose
-docker compose up -d
+export NOTION_IMAGE_SIGNING_SECRET="${NOTION_IMAGE_SIGNING_SECRET:-}"
+docker compose up --build -d
 
 # Or build manually (NOTION_API_KEY is needed at build time for static generation)
 docker build -t notion-as-blog \
-  --build-arg NOTION_API_KEY=your_key \
-  --build-arg NOTION_DATA_SOURCE_ID=your_data_source_id \
+  --secret id=NOTION_API_KEY,env=NOTION_API_KEY \
+  --secret id=NOTION_IMAGE_SIGNING_SECRET,env=NOTION_IMAGE_SIGNING_SECRET \
+  --build-arg NOTION_DATA_SOURCE_ID="$NOTION_DATA_SOURCE_ID" \
+  --build-arg NOTION_AUTHORS_DATA_SOURCE_ID="$NOTION_AUTHORS_DATA_SOURCE_ID" \
+  --build-arg NEXT_PUBLIC_GA_ID="$NEXT_PUBLIC_GA_ID" \
   .
 docker run -p 3000:3000 \
-  -e NOTION_API_KEY=your_key \
-  -e NOTION_DATA_SOURCE_ID=your_data_source_id \
-  -e NOTION_AUTHORS_DATA_SOURCE_ID=your_authors_data_source_id \
-  -e TOKEN_FOR_REVALIDATE=your_revalidate_token \
-  -e NOTION_IMAGE_SIGNING_SECRET=your_image_signing_secret \
+  -e NOTION_API_KEY \
+  -e NOTION_DATA_SOURCE_ID \
+  -e NOTION_AUTHORS_DATA_SOURCE_ID \
+  -e TOKEN_FOR_REVALIDATE \
+  -e NOTION_IMAGE_SIGNING_SECRET \
+  -e NEXT_PUBLIC_GA_ID \
   -e NOTION_IMAGE_CACHE_SECONDS=3300 \
   notion-as-blog
 ```
@@ -464,6 +490,19 @@ docker run -p 3000:3000 \
 | `NOTION_IMAGE_SIGNING_SECRET` | No | HMAC secret for stable Notion image proxy URLs. Defaults to `NOTION_API_KEY` when omitted |
 | `NOTION_IMAGE_CACHE_SECONDS` | No | CDN cache TTL for proxied Notion files. Capped at 3300 seconds |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics measurement ID |
+
+---
+
+## Validation
+
+Run these checks before committing or deploying. The build requires Notion access. Browser verification instructions are in [the verification skill](.agents/skills/verify-notion-as-blog/SKILL.md).
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
 ---
 

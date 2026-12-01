@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import { getProp, type PropertyValue } from "./propertyHelpers";
+import { fetchPublicHttpUrl, readResponseBytes } from "../security/serverFetch";
+import { resolveAccessibleImageSource, type ImageReference } from "./imageAccess";
 
-export const NOTION_IMAGE_API_PATH = "/api/notion-image";
+const NOTION_IMAGE_API_PATH = "/api/notion-image";
 
 const SIGNATURE_PARAM = "sig";
 const SIGNED_KEYS = ["blockId", "cover", "pageId", "property"] as const;
@@ -13,9 +15,6 @@ const ALLOWED_NOTION_FILE_HOSTS = new Set([
   "s3.us-west-2.amazonaws.com",
   "s3-us-west-2.amazonaws.com",
 ]);
-
-type SignedKey = (typeof SIGNED_KEYS)[number];
-type ImageReference = Partial<Record<SignedKey, string>>;
 
 type NotionFileValue = {
   type?: string;
@@ -74,7 +73,8 @@ export function hasValidNotionImageSignature(searchParams: URLSearchParams) {
 export function isAllowedNotionFileUrl(url: string) {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" && ALLOWED_NOTION_FILE_HOSTS.has(parsed.hostname);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password &&
+      (!parsed.port || parsed.port === "443") && ALLOWED_NOTION_FILE_HOSTS.has(parsed.hostname);
   } catch {
     return false;
   }
@@ -133,24 +133,15 @@ function blockFileUrl(block: unknown) {
 }
 
 export async function resolveNotionImageUrl(searchParams: URLSearchParams) {
+  if (!hasValidNotionImageSignature(searchParams)) return "";
   const { notionClient } = await import("./client");
-  const blockId = searchParams.get("blockId") || "";
-  const pageId = searchParams.get("pageId") || "";
+  const { brand } = await import("@/config/brand");
+  const source = await resolveAccessibleImageSource(referenceFromSearchParams(searchParams), notionClient, brand.notion);
+  if (!source) return "";
   const propertyName = searchParams.get("property") || "";
   const wantsCover = searchParams.get("cover") === "1";
-
-  if (blockId) {
-    const block = await notionClient.blocks.retrieve({ block_id: blockId });
-    return blockFileUrl(block);
-  }
-
-  if (pageId) {
-    const page = await notionClient.pages.retrieve({ page_id: pageId });
-    if (!("properties" in page)) return "";
-    return wantsCover ? pageCoverUrl(page) : propertyFileUrl(page, propertyName);
-  }
-
-  return "";
+  if (source.kind === "block") return blockFileUrl(source.block);
+  return wantsCover ? pageCoverUrl(source.page) : propertyFileUrl(source.page, propertyName);
 }
 
 function proxySearchParams(url: string) {
@@ -179,11 +170,16 @@ export async function readNotionImageResizedAsBase64(
     const resolvedUrl = await resolveNotionImageUrl(searchParams);
     if (!resolvedUrl || !isAllowedNotionFileUrl(resolvedUrl)) return null;
 
-    const response = await fetch(resolvedUrl);
-    if (!response.ok) return null;
+    const response = await fetchPublicHttpUrl(resolvedUrl);
+    if (!response?.ok) {
+      await response?.body?.cancel();
+      return null;
+    }
 
     const sharp = (await import("sharp")).default;
-    const buffer = await sharp(Buffer.from(await response.arrayBuffer()))
+    const buffer = await sharp(await readResponseBytes(response, 10 * 1024 * 1024), {
+      limitInputPixels: 40_000_000,
+    })
       .resize(width, height, { fit: "cover" })
       .toFormat("png")
       .toBuffer();

@@ -52,3 +52,6 @@ next-env.d.ts
 .claude.cache/
 .env*
 !.env.example
+
+# Local verification evidence
+/artifacts/

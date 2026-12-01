@@ -1,6 +1,14 @@
 services:
   blog:
-    build: .
+    build:
+      context: .
+      args:
+        NOTION_DATA_SOURCE_ID: ${NOTION_DATA_SOURCE_ID}
+        NOTION_AUTHORS_DATA_SOURCE_ID: ${NOTION_AUTHORS_DATA_SOURCE_ID:-}
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+      secrets:
+        - NOTION_API_KEY
+        - NOTION_IMAGE_SIGNING_SECRET
     ports:
       - "3000:3000"
     environment:
@@ -9,4 +17,12 @@ services:
       - NOTION_AUTHORS_DATA_SOURCE_ID
       - TOKEN_FOR_REVALIDATE
       - NEXT_PUBLIC_GA_ID
+      - NOTION_IMAGE_SIGNING_SECRET
+      - NOTION_IMAGE_CACHE_SECONDS
     restart: unless-stopped
+
+secrets:
+  NOTION_API_KEY:
+    environment: NOTION_API_KEY
+  NOTION_IMAGE_SIGNING_SECRET:
+    environment: NOTION_IMAGE_SIGNING_SECRET

@@ -1,9 +1,10 @@
 import { Feed } from "feed";
 import { brand } from "@/config/brand";
 import { getListedPosts } from "@/lib/notion/contentCatalog";
-import { getContentDate } from "@/lib/contentDate";
+import { getContentDate, latestDateAmong } from "@/lib/contentDate";
 
 export async function GET() {
+  const posts = await getListedPosts();
   const feed = new Feed({
     title: brand.name,
     description: brand.description,
@@ -11,12 +12,11 @@ export async function GET() {
     link: brand.url,
     language: brand.lang,
     copyright: `© ${brand.since} ${brand.name}`,
-    updated: new Date(),
+    updated: latestDateAmong(posts),
     image: `${brand.url}${brand.logo.png}`,
     favicon: `${brand.url}/favicon.ico`,
   });
 
-  const posts = await getListedPosts();
   posts.forEach((post) => {
     feed.addItem({
       title: post.title,
@@ -29,7 +29,7 @@ export async function GET() {
         ? [{ name: post.category }]
         : [],
       author: post.author
-        ? [{ name: post.author }]
+        ? post.author.split(",").map((name) => ({ name: name.trim() })).filter((author) => author.name)
         : [],
     });
   });

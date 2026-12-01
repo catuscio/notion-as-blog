@@ -22,6 +22,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title,
     description: copy.search.description(brand.name),
+    alternates: { canonical: `${brand.url}/search` },
     robots: { index: false, follow: true },
   };
 }

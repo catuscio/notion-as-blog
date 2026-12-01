@@ -3,6 +3,7 @@ import { brand } from "@/config/brand";
 
 interface ListingMetadataOptions {
   title: string;
+  page?: number;
   socialTitle: string;
   description: string;
   url: string;
@@ -12,18 +13,21 @@ interface ListingMetadataOptions {
 
 export function createListingMetadata({
   title,
+  page = 1,
   socialTitle,
   description,
   url,
   openGraphType = "website",
   robots,
 }: ListingMetadataOptions): Metadata {
+  const pageTitle = page > 1 ? `${title} (${page})` : title;
+  const pageSocialTitle = page > 1 ? `${socialTitle} (${page})` : socialTitle;
   return {
-    title,
+    title: pageTitle,
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: socialTitle,
+      title: pageSocialTitle,
       description,
       url,
       siteName: brand.name,
@@ -36,7 +40,7 @@ export function createListingMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: socialTitle,
+      title: pageSocialTitle,
       description,
       images: [brand.assets.ogImage],
     },

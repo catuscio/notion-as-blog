@@ -9,12 +9,10 @@ export function PostCard({
   post,
   priorityImage = false,
   authors,
-  readingTime,
 }: {
   post: ContentItem;
   priorityImage?: boolean;
   authors?: AuthorSummary[];
-  readingTime?: number;
 }) {
   const authorNames = authors?.length
     ? authors.map((author) => author.name).join(", ")
@@ -32,7 +30,6 @@ export function PostCard({
             {post.category && <CategoryBadge category={post.category} />}
             <span className="text-muted-foreground">{formatDate(post.date)}</span>
             {authorNames && <span className="text-muted-foreground">{authorNames}</span>}
-            {readingTime && <span className="text-muted-foreground">{readingTime} {copy.readingTime}</span>}
           </div>
           <h3 className="text-xl md:text-2xl font-semibold leading-snug text-balance break-words transition-colors duration-[var(--motion-fast)] group-hover:text-primary group-focus-visible:text-primary">
             {post.title}

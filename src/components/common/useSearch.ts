@@ -13,25 +13,27 @@ const SEARCH_API = "/api/search";
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function useSearch() {
-  const [query, setQuery] = useState("");
+  const [query, updateQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<SearchErrorCode | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
 
+  function setQuery(value: string) {
+    updateQuery(value);
+    setResults([]);
+    setError(value.trim().length > MAX_SEARCH_QUERY_LENGTH ? "QUERY_TOO_LONG" : null);
+    setLoading(false);
+    setActiveIndex(-1);
+  }
+
   useEffect(() => {
     const normalizedQuery = query.trim();
     if (normalizedQuery.length < MIN_SEARCH_QUERY_LENGTH) {
-      setResults([]);
-      setError(null);
-      setLoading(false);
       return;
     }
 
     if (normalizedQuery.length > MAX_SEARCH_QUERY_LENGTH) {
-      setResults([]);
-      setError("QUERY_TOO_LONG");
-      setLoading(false);
       return;
     }
 
@@ -46,14 +48,20 @@ export function useSearch() {
         );
         if (!response.ok) {
           const body = (await response.json().catch(() => null)) as SearchErrorResponse | null;
+          if (controller.signal.aborted) return;
           setResults([]);
+          setActiveIndex(-1);
           setError(body?.error.code ?? "SEARCH_UNAVAILABLE");
           return;
         }
-        setResults((await response.json()) as SearchResult[]);
+        const nextResults = (await response.json()) as SearchResult[];
+        if (controller.signal.aborted) return;
+        setResults(nextResults);
+        setActiveIndex(-1);
       } catch (requestError) {
-        if (requestError instanceof DOMException && requestError.name === "AbortError") return;
+        if (controller.signal.aborted || (requestError instanceof DOMException && requestError.name === "AbortError")) return;
         setResults([]);
+        setActiveIndex(-1);
         setError("SEARCH_UNAVAILABLE");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -65,11 +73,6 @@ export function useSearch() {
       controller.abort();
     };
   }, [query]);
-
-  // Reset active index when results change
-  useEffect(() => {
-    setActiveIndex(-1);
-  }, [results]);
 
   return { query, setQuery, results, loading, error, activeIndex, setActiveIndex };
 }

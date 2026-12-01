@@ -10,6 +10,7 @@ import {
   getProp,
 } from "./propertyHelpers";
 import { stableImageFileUrl, stablePageCover } from "./imageProxy";
+import { assertContentSlug } from "./contentSlug";
 
 const VALID_STATUSES: ContentItem["status"][] = [
   "Public",
@@ -69,6 +70,7 @@ export function mapNotionPageToContent(
     pinnedProp?.type === "checkbox" ? pinnedProp.checkbox : false;
 
   if (status === "Public" || status === "PublicOnDetail") {
+    assertContentSlug(slug, type);
     const missingFields = [
       !title && "title",
       type === "Post" && !date && "date",

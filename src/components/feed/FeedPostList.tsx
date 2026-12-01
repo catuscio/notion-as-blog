@@ -7,38 +7,39 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { brand } from "@/config/brand";
 import { copy } from "@/config/copy";
 import { resolveAuthors } from "@/lib/resolveAuthors";
-import { useFeedPagination } from "@/hooks/useFeedPagination";
-import type { ContentItem, AuthorSummary } from "@/types";
+import { useRouter, usePathname } from "next/navigation";
+import type { ListingState } from "@/lib/listingState";
+import type { AuthorSummary } from "@/types";
 
 export function FeedPostList({
-  posts,
+  listing,
   tags,
   authorsMap,
   asLinks,
   allHref,
   initialTag,
 }: {
-  posts: ContentItem[];
+  listing: ListingState;
   tags: string[];
   authorsMap?: Record<string, AuthorSummary>;
   asLinks?: boolean;
   allHref?: string;
   initialTag?: string;
 }) {
-  const {
-    querySync,
-    activeTag,
-    setActiveTag,
-    filteredPosts,
-    paginatedPosts,
-    currentPage,
-  } = useFeedPagination(posts);
+  const router = useRouter();
+  const pathname = usePathname();
+  const { posts, page, tag: activeTag, total, query } = listing;
+  function setActiveTag(tag: string | null) {
+    const params = new URLSearchParams();
+    if (tag) params.set("tag", tag);
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   const displayTag = asLinks ? (initialTag ?? null) : activeTag;
 
   return (
     <>
-      {querySync}
       {tags.length > 0 && (
         <TagFilter
           tags={tags}
@@ -49,18 +50,19 @@ export function FeedPostList({
         />
       )}
       <section className="flex flex-col mt-4">
-        {paginatedPosts.length === 0 ? (
+        {posts.length === 0 ? (
           <EmptyState message={copy.noPostsFilter} />
         ) : (
-          paginatedPosts.map((post) => (
+          posts.map((post) => (
             <PostCard key={post.id} post={post} authors={resolveAuthors(post, authorsMap)} />
           ))
         )}
       </section>
       <QueryPagination
-        totalItems={filteredPosts.length}
+        totalItems={total}
         itemsPerPage={brand.postsPerPage}
-        currentPage={currentPage}
+        currentPage={page}
+        query={query}
       />
     </>
   );

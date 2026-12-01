@@ -28,7 +28,7 @@
 
   <p>
     <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
     <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" />
     <img alt="Notion" src="https://img.shields.io/badge/Notion-CMS-000000?style=for-the-badge&logo=notion&logoColor=white" />
     <img alt="License" src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" />
@@ -75,7 +75,7 @@ Notion-As-Blog는 복제한 Notion 템플릿을 빠르고 SEO 친화적인 프�
 - **Notion CMS** — Notion에서 직접 글을 작성하고 관리합니다.
 - **멀티 저자 지원** — 아바타, 소개, 역할, 소셜 링크가 포함된 Authors data source를 선택적으로 사용할 수 있습니다.
 - **카테고리, 태그, 시리즈** — 카테고리 페이지, 태그 필터링, 시리즈 이전/다음 내비게이션을 제공합니다.
-- **전문 검색** — 검색 API, 즉시 결과 드롭다운, 전용 검색 페이지를 포함합니다.
+- **메타데이터 검색** — 제목·요약·카테고리·시리즈·작성자·slug·태그를 검색하며 드롭다운과 전용 페이지를 제공합니다. 글 본문은 검색하지 않습니다.
 - **다크 모드** — 내장 theme preference hook 기반 시스템 연동 테마 전환을 제공합니다.
 - **SEO 최적화** — Open Graph, 동적 OG 이미지, sitemap, robots.txt, RSS, canonical URL, Organization JSON-LD를 지원합니다.
 - **안정적인 Notion 이미지** — 만료되는 Notion 업로드 파일 URL을 signed image proxy로 안정적으로 렌더링합니다.
@@ -83,7 +83,7 @@ Notion-As-Blog는 복제한 Notion 템플릿을 빠르고 SEO 친화적인 프�
 - **반응형 UI** — Tailwind CSS 4 기반 모바일 퍼스트 레이아웃입니다.
 - **커스텀 브랜딩** — 이름, 로고, 파비콘, 색상, 폰트, 푸터 링크, 소셜 링크, 카테고리, 문구를 설정할 수 있습니다.
 - **Docker 지원** — 멀티 스테이지 프로덕션 Dockerfile과 compose 예시를 포함합니다.
-- **온디맨드 갱신** — 보호된 revalidation endpoint로 Notion 변경사항을 즉시 반영할 수 있습니다.
+- **온디맨드 갱신** — 보호된 revalidation endpoint로 콘텐츠 캐시를 무효화할 수 있습니다.
 
 ---
 
@@ -118,10 +118,12 @@ Notion-As-Blog는 복제한 Notion 템플릿을 빠르고 SEO 친화적인 프�
 
 ### 5. 프로젝트 설치 및 설정
 
+Node.js **26.14.0** (`.node-version`)과 npm **12.2.3** (`package.json`의 `packageManager`)을 사용하세요.
+
 ```bash
 git clone https://github.com/catuscio/notion-as-blog.git
 cd notion-as-blog
-npm install
+npm ci
 cp .env.example .env.local
 ```
 
@@ -158,17 +160,22 @@ npm run dev
 
 | 컬럼 | 타입 | 필수 | 설명 |
 |---|---|---|---|
-| **title** | Title | Yes | 포스트 제목 |
+| **title** | Title | 조건부 | 포스트 제목 |
 | **slug** | Rich text | No | URL 슬러그 (예: `my-first-post`). 비워두면 페이지 ID로 자동 생성 |
-| **status** | Select | Yes | 발행 상태 (아래 참조) |
+| **status** | Select | No | 발행 상태 (아래 참조) |
 | **type** | Select | No | `Post` (기본값) 또는 `Page` |
-| **date** | Date | Yes | 발행일. 이 필드를 기준으로 포스트가 정렬됩니다 |
-| **category** | Select | Yes | `brand.ts`에 정의된 카테고리 이름과 일치해야 합니다 |
+| **date** | Date | 조건부 | 발행일. 이 필드를 기준으로 포스트가 정렬됩니다 |
+| **category** | Select | 조건부 | `brand.ts`에 정의된 카테고리 이름과 일치해야 합니다 |
 | **tags** | Multi-select | No | 자유 태그 (예: `Next.js`, `React`) |
 | **series** | Select | No | 시리즈 이름. 같은 series 값을 선택한 포스트들은 이전/다음 네비게이션으로 연결됩니다 |
 | **author** | People | No | Notion 워크스페이스 멤버. Authors data source의 `people` 속성과 Notion user ID로 매칭됩니다 |
 | **summary** | Rich text | No | 포스트 카드와 SEO 메타에 표시되는 짧은 설명 |
 | **thumbnail** | Files & media | No | 커버 이미지 (업로드 또는 외부 URL 붙여넣기) |
+| **pinned** | Checkbox | No | Public 포스트를 홈 히어로 슬라이드쇼에 표시 |
+
+`Public`과 `PublicOnDetail`은 `title`이 필수이며, `Post`는 `date`와 `category`도 필요합니다. 빈 `status`는 `Draft`, 빈 `type`은 `Post`로 처리합니다. 값이 있는 경우 정해진 status/type 이외의 값은 검증에 실패합니다.
+
+접근 가능한 Post와 Page의 slug는 타입을 통틀어 중복되면 안 됩니다. 인코딩하지 않은 URL 경로 한 구간을 사용하며 공백, 슬래시, 역슬래시, 쿼리·프래그먼트 문자, 퍼센트 인코딩, HTML 구분자, 제어 문자는 허용하지 않습니다. `.`, `..`, `search` 같은 앱 경로는 예약되어 있고 `about`은 `Page`만 사용할 수 있습니다. [전체 검증 규칙](src/lib/notion/contentSlug.ts)을 참고하세요.
 
 ### Status 값
 
@@ -179,7 +186,9 @@ npm run dev
 | `Draft` | X | X |
 | `Private` | X | X |
 
-`PublicOnDetail`은 `Post`와 `Page`에 동일하게 적용됩니다. 피드, 검색, 카테고리·태그·시리즈·작성자 페이지, RSS, 사이트맵, 구조화 데이터, 댓글, 빌드 시점 경로 생성에서 제외됩니다. URL을 아는 사람은 누구나 접근하고 공유할 수 있으므로 민감한 콘텐츠에는 인증을 사용하세요.
+`PublicOnDetail`은 `Post`와 `Page`에 동일하게 적용됩니다. 피드, 검색, 카테고리·태그·시리즈·작성자 페이지, RSS, 사이트맵, 콘텐츠별 구조화 데이터, 댓글, 빌드 시점 경로 생성에서 제외됩니다. URL을 아는 사람은 누구나 접근하고 공유할 수 있으므로 민감한 콘텐츠에는 인증을 사용하세요.
+
+`Draft`와 `Private`는 로컬 서버와 프리뷰 배포에서도 접근할 수 없습니다. 인증된 Draft 미리보기 기능은 없습니다. 초안은 Notion에서 검토하거나, 로컬 서버 또는 접근이 보호된 프리뷰 배포에 별도의 테스트 데이터 소스를 연결하세요. 테스트 복사본만 `Public`으로 설정하세요.
 
 ### Type 값
 
@@ -258,18 +267,16 @@ fonts: {
   },
   mono: {
     family: "JetBrains Mono",
-    cdn: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
-    preconnect: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/.../Pretendard-Bold.otf",
+    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
   },
 },
 ```
 
-- **sans** — 본문 텍스트용 폰트 스택. 비라틴 언어는 웹 폰트를 앞에 추가 (예: `'Pretendard, -apple-system, ...'`)
-- **mono** — 코드 블록용 고정폭 폰트. Google Fonts CDN에서 로드
+- **sans** — 본문 폰트 스택. 이름을 추가해도 폰트가 다운로드되지는 않으므로 CSS와 폰트 파일을 별도로 설정하세요.
+- **mono** — `public/fonts/jetbrains-mono`의 자체 호스팅 폰트를 `src/styles/jetbrains-mono.css`에서 로드합니다. 폰트 변경 시 둘 다 수정하세요.
 - **og** — 동적 OG 이미지 생성에 사용하는 폰트 (`.otf` 또는 `.ttf` URL)
 
 ### 카테고리
@@ -307,7 +314,7 @@ social: {
 현재 푸터는 `src/components/layout/Footer.tsx`에서 단순하게 렌더링됩니다. 표시되는 항목은 다음과 같습니다.
 
 - Home
-- About
+- About — slug가 `about`인 `Public` 상태의 `Page`가 있을 때만 표시
 - `brand.templateUrl`로 연결되는 Template
 - `brand.social`에서 URL이 비어 있지 않은 소셜 아이콘
 
@@ -318,13 +325,13 @@ social: {
 ```ts
 keywords: ["Next.js", "blog", "frontend"],  // <meta name="keywords"> — []로 두면 태그 생략
 
-organization: {   // Google 지식 패널용 Organization JSON-LD (선택사항)
+organization: {
   name: "Your Company",
   url: "https://your-domain.com",
-  logo: "/logo.png",
-  // ... address, contactPoint, sameAs 등
 },
 ```
+
+canonical URL이 올바르도록 `brand.url`을 운영 도메인으로 설정하세요. Organization 로고와 소셜 프로필은 `brand.logo.png`와 `brand.social`에서 가져옵니다. 구조화 데이터가 검색 지식 패널 노출을 보장하지는 않습니다.
 
 ### Giscus 댓글
 
@@ -410,14 +417,14 @@ NOTION_IMAGE_SIGNING_SECRET=optional-separate-secret
 
 ## 온디맨드 갱신 (Revalidation)
 
-블로그는 성능을 위해 Notion 데이터를 캐싱합니다. Notion에서 포스트를 수정한 후 즉시 반영하려면 다음과 같이 요청하세요:
+Notion을 수정한 뒤 콘텐츠 캐시를 무효화하려면 다음과 같이 요청하세요:
 
 ```bash
 curl -X POST https://your-domain.com/api/revalidate \
   -H "Authorization: Bearer YOUR_TOKEN_FOR_REVALIDATE"
 ```
 
-Notion 자동화나 외부 서비스의 웹훅으로 연결할 수도 있습니다. 별도로 갱신을 트리거하지 않으면, 콘텐츠는 30분마다 자동으로 새로고침됩니다.
+이 요청은 캐시를 무효화하여 다음 요청에서 새 콘텐츠를 가져오게 합니다. 기본 30분 재검증은 요청에 따라 실행되며 정기 작업이 아닙니다. `TOKEN_FOR_REVALIDATE`가 없으면 503, 토큰이 틀리면 401을 반환합니다.
 
 ---
 
@@ -430,23 +437,42 @@ Notion 자동화나 외부 서비스의 웹훅으로 연결할 수도 있습니�
 3. Project Settings → Environment Variables에서 환경변수 추가
 4. 배포
 
+### 독립 실행 Node.js 서버
+
+빌드 후 정적 파일을 standalone 출력에 복사하고 실행하세요. 빌드와 실행 시 Notion 인증 정보를 제공하고 이미지 서명 비밀값을 동일하게 유지하세요.
+
+```bash
+npm run build
+mkdir -p .next/standalone/public .next/standalone/.next/static
+cp -R public/. .next/standalone/public/
+cp -R .next/static/. .next/standalone/.next/static/
+npm start
+```
+
 ### Docker
+
+Docker BuildKit과 Docker Compose v2를 사용하세요. 빌드 전에 아래 환경 변수를 시크릿 관리자나 셸 환경에서 export하세요. `NOTION_API_KEY`와 `NOTION_IMAGE_SIGNING_SECRET`은 빌드와 실행 시 같은 값을 사용해야 합니다. 서명 시크릿을 비워 두면 API 키를 사용합니다. BuildKit은 빌드 명령에만 시크릿을 마운트합니다. 시크릿을 `--build-arg`로 전달하지 마세요.
 
 ```bash
 # docker compose로 빌드 및 실행
-docker compose up -d
+export NOTION_IMAGE_SIGNING_SECRET="${NOTION_IMAGE_SIGNING_SECRET:-}"
+docker compose up --build -d
 
 # 또는 직접 빌드 (NOTION_API_KEY는 정적 생성을 위해 빌드 시점에 필요)
 docker build -t notion-as-blog \
-  --build-arg NOTION_API_KEY=your_key \
-  --build-arg NOTION_DATA_SOURCE_ID=your_data_source_id \
+  --secret id=NOTION_API_KEY,env=NOTION_API_KEY \
+  --secret id=NOTION_IMAGE_SIGNING_SECRET,env=NOTION_IMAGE_SIGNING_SECRET \
+  --build-arg NOTION_DATA_SOURCE_ID="$NOTION_DATA_SOURCE_ID" \
+  --build-arg NOTION_AUTHORS_DATA_SOURCE_ID="$NOTION_AUTHORS_DATA_SOURCE_ID" \
+  --build-arg NEXT_PUBLIC_GA_ID="$NEXT_PUBLIC_GA_ID" \
   .
 docker run -p 3000:3000 \
-  -e NOTION_API_KEY=your_key \
-  -e NOTION_DATA_SOURCE_ID=your_data_source_id \
-  -e NOTION_AUTHORS_DATA_SOURCE_ID=your_authors_data_source_id \
-  -e TOKEN_FOR_REVALIDATE=your_revalidate_token \
-  -e NOTION_IMAGE_SIGNING_SECRET=your_image_signing_secret \
+  -e NOTION_API_KEY \
+  -e NOTION_DATA_SOURCE_ID \
+  -e NOTION_AUTHORS_DATA_SOURCE_ID \
+  -e TOKEN_FOR_REVALIDATE \
+  -e NOTION_IMAGE_SIGNING_SECRET \
+  -e NEXT_PUBLIC_GA_ID \
   -e NOTION_IMAGE_CACHE_SECONDS=3300 \
   notion-as-blog
 ```
@@ -464,6 +490,19 @@ docker run -p 3000:3000 \
 | `NOTION_IMAGE_SIGNING_SECRET` | No | 안정적인 Notion 이미지 프록시 URL을 위한 HMAC secret. 생략하면 `NOTION_API_KEY`를 사용합니다 |
 | `NOTION_IMAGE_CACHE_SECONDS` | No | 프록시된 Notion 파일의 CDN 캐시 TTL. 최대 3300초로 제한됩니다 |
 | `NEXT_PUBLIC_GA_ID` | No | Google Analytics 측정 ID |
+
+---
+
+## 검증
+
+커밋·배포 전에 아래 검사를 실행하세요. 빌드에는 Notion 접근 권한이 필요합니다. 브라우저 검증 절차는 [검증 스킬](.agents/skills/verify-notion-as-blog/SKILL.md)에 있습니다.
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
 ---
 

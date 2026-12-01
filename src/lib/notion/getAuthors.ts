@@ -45,6 +45,9 @@ const getCachedAuthors = unstable_cache(fetchAuthorsFromNotion, ["all-authors"],
 
 /** Strict author access for routes whose primary resource is the Authors data source. */
 export async function getAllAuthors(): Promise<Author[]> {
+  if (process.env.BLOG_UI_PREVIEW === "1" && process.env.NOTION_API_KEY === "preview") {
+    return (await import("./uiPreviewFixture")).uiPreviewAuthors;
+  }
   return getCachedAuthors();
 }
 

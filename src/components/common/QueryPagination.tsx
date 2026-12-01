@@ -1,39 +1,35 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useQueryString } from "@/hooks/useQueryString";
 import { PaginationNav } from "./PaginationNav";
 
 interface QueryPaginationProps {
+  query: string;
   totalItems: number;
   currentPage: number;
   itemsPerPage?: number;
 }
 
-export function QueryPagination(props: QueryPaginationProps) {
+export function QueryPagination({ query, ...props }: QueryPaginationProps) {
   const pathname = usePathname();
-  const { searchParams, querySync } = useQueryString();
 
   function getPageHref(page: number) {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(query);
     if (page <= 1) {
       params.delete("page");
     } else {
       params.set("page", String(page));
     }
-    const query = params.toString();
-    return query ? `${pathname}?${query}` : pathname;
+    const nextQuery = params.toString();
+    return nextQuery ? `${pathname}?${nextQuery}` : pathname;
   }
 
   return (
-    <>
-      {querySync}
-      <PaginationNav
-        {...props}
-        getPageHref={getPageHref}
-        onNavigate={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        scroll={false}
-      />
-    </>
+    <PaginationNav
+      {...props}
+      getPageHref={getPageHref}
+      onNavigate={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      scroll={false}
+    />
   );
 }

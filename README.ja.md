@@ -28,7 +28,7 @@
 
   <p>
     <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
     <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" />
     <img alt="Notion" src="https://img.shields.io/badge/Notion-CMS-000000?style=for-the-badge&logo=notion&logoColor=white" />
     <img alt="License" src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" />
@@ -75,7 +75,7 @@ Notion-As-Blog は、複製した Notion テンプレートを本番運用でき
 - **Notion as CMS** — Notion 上で記事を直接執筆・管理できます。
 - **複数著者対応** — 任意の Authors data source で、アバター、プロフィール、役割、ソーシャルリンクを管理できます。
 - **カテゴリ、タグ、シリーズ** — カテゴリページ、タグフィルタ、シリーズの前後ナビゲーションに対応します。
-- **全文検索** — 内蔵検索 API、即時ドロップダウン結果、専用検索ページを提供します。
+- **メタデータ検索** — タイトル、要約、カテゴリー、シリーズ、著者、slug、タグを検索し、ドロップダウンと専用ページに表示します。記事本文は検索対象外です。
 - **ダークモード** — 小さな組み込み preference hook により、システム設定に追従します。
 - **SEO 最適化** — Open Graph、動的 OG 画像、sitemap、robots.txt、RSS、canonical URL、Organization JSON-LD に対応します。
 - **安定した Notion 画像** — 有効期限のある Notion アップロードファイル URL を、署名付き画像プロキシで安定して配信します。
@@ -83,7 +83,7 @@ Notion-As-Blog は、複製した Notion テンプレートを本番運用でき
 - **レスポンシブ UI** — Tailwind CSS 4 によるモバイルファーストなレイアウトです。
 - **ブランドカスタマイズ** — 名前、logo、favicon、色、フォント、フッターリンク、ソーシャルリンク、カテゴリ、文言を設定できます。
 - **Docker 対応** — マルチステージの本番用 Dockerfile と compose 例を含みます。
-- **オンデマンド revalidation** — 保護された revalidation endpoint から即時にコンテンツを更新できます。
+- **オンデマンド revalidation** — 保護された revalidation endpoint からコンテンツのキャッシュを無効化できます。
 
 ---
 
@@ -118,10 +118,12 @@ Notion-As-Blog は、複製した Notion テンプレートを本番運用でき
 
 ### 5. クローンして設定する
 
+Node.js **26.14.0**（`.node-version`）と npm **12.2.3**（`package.json` の `packageManager`）を使用してください。
+
 ```bash
 git clone https://github.com/catuscio/notion-as-blog.git
 cd notion-as-blog
-npm install
+npm ci
 cp .env.example .env.local
 ```
 
@@ -158,17 +160,22 @@ npm run dev
 
 | 列 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| **title** | Title | はい | 記事タイトル |
+| **title** | Title | 条件付き | 記事タイトル |
 | **slug** | Rich text | いいえ | URL slug（例：`my-first-post`）。空の場合はページ ID から自動生成されます |
-| **status** | Select | はい | 公開状態（下記参照） |
+| **status** | Select | いいえ | 公開状態（下記参照） |
 | **type** | Select | いいえ | `Post`（デフォルト）または `Page` |
-| **date** | Date | はい | 公開日。このフィールドで記事が並び替えられます |
-| **category** | Select | はい | `brand.ts` で定義したカテゴリ名と一致している必要があります |
+| **date** | Date | 条件付き | 公開日。このフィールドで記事が並び替えられます |
+| **category** | Select | 条件付き | `brand.ts` で定義したカテゴリ名と一致している必要があります |
 | **tags** | Multi-select | いいえ | フィルタ用の自由なタグ（例：`Next.js`、`React`） |
 | **series** | Select | いいえ | シリーズ名。同じ series を選んだ記事はグループ化され、前後ナビゲーションが表示されます |
 | **author** | People | いいえ | Notion ワークスペースメンバー。詳細な著者プロフィールは Authors data source の `people` プロパティで一致させます |
 | **summary** | Rich text | いいえ | 記事カードと SEO meta に表示される短い説明 |
 | **thumbnail** | Files & media | いいえ | カバー画像（アップロードまたは外部 URL の貼り付け） |
+| **pinned** | Checkbox | いいえ | Public な Post をホームのヒーロースライドショーに表示 |
+
+`Public` と `PublicOnDetail` では `title` が必須で、`Post` には `date` と `category` も必要です。空の `status` は `Draft`、空の `type` は `Post` になります。空でない未知の status/type 値は検証エラーになります。
+
+アクセス可能な Post と Page の slug は、両タイプを通じて一意にしてください。エスケープしていない単一の URL セグメントを使い、空白、スラッシュ、バックスラッシュ、クエリ・フラグメント文字、パーセントエスケープ、HTML 区切り文字、制御文字は避けてください。`.`、`..`、`search` などのアプリのパスは予約済みで、`about` は `Page` のみ使用可能です。[検証ルール全体](src/lib/notion/contentSlug.ts)を参照してください。
 
 ### Status の値
 
@@ -179,7 +186,9 @@ npm run dev
 | `Draft` | いいえ | いいえ |
 | `Private` | いいえ | いいえ |
 
-`PublicOnDetail` は `Post` と `Page` の両方に同じように適用されます。フィード、検索、カテゴリー・タグ・シリーズ・著者ページ、RSS、サイトマップ、構造化データ、コメント、ビルド時のルート生成には含まれません。URL を知っている人は誰でもアクセスして共有できるため、機密コンテンツには認証を使用してください。
+`PublicOnDetail` は `Post` と `Page` の両方に同じように適用されます。フィード、検索、カテゴリー・タグ・シリーズ・著者ページ、RSS、サイトマップ、コンテンツ固有の構造化データ、コメント、ビルド時のルート生成には含まれません。URL を知っている人は誰でもアクセスして共有できるため、機密コンテンツには認証を使用してください。
+
+`Draft` と `Private` はローカル環境やプレビュー環境でもアクセスできません。認証付きの Draft プレビュー機能はありません。下書きは Notion で確認するか、ローカルサーバーまたはアクセスが保護されたプレビュー環境で別のテスト用データソースを使用してください。テスト用のコピーだけを `Public` に設定してください。
 
 ### Type の値
 
@@ -258,18 +267,16 @@ fonts: {
   },
   mono: {
     family: "JetBrains Mono",
-    cdn: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap",
-    preconnect: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
   },
   og: {
     family: "Pretendard",
-    url: "https://cdn.jsdelivr.net/.../Pretendard-Bold.otf",
+    url: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
   },
 },
 ```
 
-- **sans** — 本文用フォントスタック。非ラテン言語では先頭に Web フォントを追加できます（例：`'Pretendard, -apple-system, ...'`）
-- **mono** — コードブロック用の等幅フォント。Google Fonts CDN から読み込まれます
+- **sans** — 本文のフォントスタック。名前の追加だけではフォントを取得しないため、CSS とフォントファイルを別途設定してください。
+- **mono** — `public/fonts/jetbrains-mono` の自己ホストフォントを `src/styles/jetbrains-mono.css` から読み込みます。変更時は両方を更新してください。
 - **og** — 動的 OG 画像生成に使うフォント（`.otf` または `.ttf` URL）
 
 ### カテゴリ
@@ -307,7 +314,7 @@ social: {
 現在のフッターは意図的にシンプルで、`src/components/layout/Footer.tsx` によってレンダリングされます。表示されるものは次のとおりです：
 
 - Home
-- About
+- About — slug が `about` の `Public` な `Page` がある場合のみ表示
 - Template（`brand.templateUrl` からリンク）
 - `brand.social` の URL が空でないソーシャルアイコン
 
@@ -318,13 +325,13 @@ social: {
 ```ts
 keywords: ["Next.js", "blog", "frontend"],  // <meta name="keywords"> — [] にすると省略
 
-organization: {   // Google Knowledge Panel 向けの Organization JSON-LD（任意）
+organization: {
   name: "Your Company",
   url: "https://your-domain.com",
-  logo: "/logo.png",
-  // ... address, contactPoint, sameAs, etc.
 },
 ```
+
+canonical URL のために `brand.url` を本番のオリジンに設定してください。Organization のロゴとソーシャルプロフィールは `brand.logo.png` と `brand.social` を使用します。構造化データは検索のナレッジパネル表示を保証しません。
 
 ### Giscus コメント
 
@@ -410,14 +417,14 @@ NOTION_IMAGE_SIGNING_SECRET=optional-separate-secret
 
 ## オンデマンド revalidation
 
-ブログはパフォーマンスのために Notion データをキャッシュします。Notion で記事を更新したら、即時更新をトリガーできます：
+Notion を更新した後、コンテンツのキャッシュを無効化できます：
 
 ```bash
 curl -X POST https://your-domain.com/api/revalidate \
   -H "Authorization: Bearer YOUR_TOKEN_FOR_REVALIDATE"
 ```
 
-Notion automation や外部サービスの webhook として設定することもできます。revalidation を実行しない場合、コンテンツは 30 分ごとに自動更新されます。
+このエンドポイントはキャッシュを無効化し、次のリクエストで新しいコンテンツを取得します。デフォルトの30分の再検証はリクエスト駆動であり、定期実行ではありません。`TOKEN_FOR_REVALIDATE` が未設定なら503、不正なトークンなら401を返します。
 
 ---
 
@@ -430,23 +437,42 @@ Notion automation や外部サービスの webhook として設定すること�
 3. Project Settings → Environment Variables に環境変数を追加します
 4. デプロイします
 
+### スタンドアロン Node.js
+
+ビルド後に静的ファイルを standalone 出力へコピーして起動します。ビルド時と実行時に Notion 認証情報を渡し、画像署名シークレットを同じ値にしてください。
+
+```bash
+npm run build
+mkdir -p .next/standalone/public .next/standalone/.next/static
+cp -R public/. .next/standalone/public/
+cp -R .next/static/. .next/standalone/.next/static/
+npm start
+```
+
 ### Docker
+
+Docker BuildKit と Docker Compose v2 を使用します。ビルド前に、以下の環境変数をシークレット管理ツールまたはシェル環境から export してください。`NOTION_API_KEY` と `NOTION_IMAGE_SIGNING_SECRET` はビルド時と実行時で同じ値を使用します。署名シークレットを空にすると API キーを使用します。BuildKit はビルドコマンドにのみシークレットをマウントします。シークレットを `--build-arg` で渡さないでください。
 
 ```bash
 # docker compose でビルドして実行
-docker compose up -d
+export NOTION_IMAGE_SIGNING_SECRET="${NOTION_IMAGE_SIGNING_SECRET:-}"
+docker compose up --build -d
 
 # または手動でビルド（静的生成にはビルド時に NOTION_API_KEY が必要です）
 docker build -t notion-as-blog \
-  --build-arg NOTION_API_KEY=your_key \
-  --build-arg NOTION_DATA_SOURCE_ID=your_data_source_id \
+  --secret id=NOTION_API_KEY,env=NOTION_API_KEY \
+  --secret id=NOTION_IMAGE_SIGNING_SECRET,env=NOTION_IMAGE_SIGNING_SECRET \
+  --build-arg NOTION_DATA_SOURCE_ID="$NOTION_DATA_SOURCE_ID" \
+  --build-arg NOTION_AUTHORS_DATA_SOURCE_ID="$NOTION_AUTHORS_DATA_SOURCE_ID" \
+  --build-arg NEXT_PUBLIC_GA_ID="$NEXT_PUBLIC_GA_ID" \
   .
 docker run -p 3000:3000 \
-  -e NOTION_API_KEY=your_key \
-  -e NOTION_DATA_SOURCE_ID=your_data_source_id \
-  -e NOTION_AUTHORS_DATA_SOURCE_ID=your_authors_data_source_id \
-  -e TOKEN_FOR_REVALIDATE=your_revalidate_token \
-  -e NOTION_IMAGE_SIGNING_SECRET=your_image_signing_secret \
+  -e NOTION_API_KEY \
+  -e NOTION_DATA_SOURCE_ID \
+  -e NOTION_AUTHORS_DATA_SOURCE_ID \
+  -e TOKEN_FOR_REVALIDATE \
+  -e NOTION_IMAGE_SIGNING_SECRET \
+  -e NEXT_PUBLIC_GA_ID \
   -e NOTION_IMAGE_CACHE_SECONDS=3300 \
   notion-as-blog
 ```
@@ -464,6 +490,19 @@ docker run -p 3000:3000 \
 | `NOTION_IMAGE_SIGNING_SECRET` | いいえ | 安定した Notion 画像プロキシ URL のための HMAC secret。未設定時は `NOTION_API_KEY` を使用します |
 | `NOTION_IMAGE_CACHE_SECONDS` | いいえ | プロキシされた Notion ファイルの CDN cache TTL。上限は 3300 秒 |
 | `NEXT_PUBLIC_GA_ID` | いいえ | Google Analytics measurement ID |
+
+---
+
+## 検証
+
+コミット・デプロイ前に次の検査を実行してください。ビルドには Notion へのアクセスが必要です。ブラウザー検証の手順は[検証スキル](.agents/skills/verify-notion-as-blog/SKILL.md)にあります。
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
 ---
 

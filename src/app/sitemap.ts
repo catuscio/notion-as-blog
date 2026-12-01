@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import type { ContentItem } from "@/types";
-import { brand, getCategorySlug } from "@/config/brand";
+import { brand } from "@/config/brand";
 import { getContentCatalog } from "@/lib/notion/contentCatalog";
 import { getVisibleTagCounts } from "@/lib/notion/getTagCounts";
 import { getOptionalAllAuthors } from "@/lib/notion/getAuthors";
-import { filterPostsByAuthor } from "@/lib/notion/contentQueries";
+import { filterPostsByAuthor, filterPostsByCategory } from "@/lib/notion/contentQueries";
 import { getContentDate, latestDateAmong } from "@/lib/contentDate";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -35,17 +35,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Category routes with dynamic lastModified
-  const categoryRoutes: MetadataRoute.Sitemap = brand.categories.map((cat) => {
-    const catPosts = posts.filter(
-      (p) => p.category && getCategorySlug(p.category) === cat.slug,
-    );
+  const categoryRoutes: MetadataRoute.Sitemap = brand.categories.flatMap((cat) => {
+    const catPosts = filterPostsByCategory(posts, cat.name);
+    if (catPosts.length === 0) return [];
     const lastMod = latestDateAmong(catPosts);
-    return {
+    return [{
       url: `${baseUrl}/category/${cat.slug}`,
       ...(lastMod && { lastModified: lastMod }),
       changeFrequency: "weekly" as const,
       priority: 0.8,
-    };
+    }];
   });
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({

@@ -53,7 +53,10 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
 
   useEffect(() => {
     const region = regionRef.current;
-    const finish = () => setIsAnimating(false);
+    const finish = (event: AnimationEvent) => {
+      if (event.target instanceof HTMLElement && event.target.parentElement === region
+        && event.animationName.startsWith("slide-")) setIsAnimating(false);
+    };
     region?.addEventListener("animationcancel", finish);
     return () => region?.removeEventListener("animationcancel", finish);
   }, []);
@@ -84,6 +87,11 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
     [next, prev]
   );
 
+  const onTouchCancel = useCallback(() => {
+    touchRef.current = null;
+    setTouching(false);
+  }, []);
+
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
@@ -102,7 +110,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
   const hasImages = posts.some((post) => post.thumbnail);
   const currentHasImage = Boolean(posts[current]?.thumbnail);
   const arrowClassName =
-    `absolute top-4 z-10 w-10 h-10 rounded-full ${currentHasImage ? "bg-black/50 hover:bg-black/70 text-white" : "bg-background hover:bg-muted text-foreground"} flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 ${currentHasImage ? "focus-visible:ring-white" : "focus-visible:ring-ring"} transition-opacity duration-[var(--motion-feedback)]`;
+    `absolute top-4 z-10 w-10 h-10 rounded-full ${currentHasImage ? "bg-black/50 hover:bg-black/70 text-white" : "bg-background hover:bg-muted text-foreground"} flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 ${currentHasImage ? "focus-visible:ring-white" : "focus-visible:ring-ring"} transition-opacity duration-[var(--motion-feedback)] aria-disabled:opacity-50 aria-disabled:cursor-wait`;
 
   const slideClass = (i: number) => {
     if (i === current) {
@@ -135,6 +143,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
         className={`group relative w-full overflow-hidden rounded-lg border border-border outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${hasImages ? "min-h-80 md:min-h-0 md:aspect-[5/2] bg-muted" : "grid bg-background"}`}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchCancel}
       >
         {/* Slides */}
         {posts.map((p, i) => (
@@ -144,7 +153,11 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
             aria-hidden={i !== current}
             tabIndex={i !== current ? -1 : undefined}
             className={`${hasImages ? "absolute inset-0" : "relative [grid-area:1/1]"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${p.thumbnail ? "focus-visible:ring-white" : "focus-visible:ring-ring"} ${slideClass(i)}`}
-            onAnimationEnd={() => setIsAnimating(false)}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && event.animationName.startsWith("slide-")) {
+                setIsAnimating(false);
+              }
+            }}
           >
             {/* Thumbnail */}
             {p.thumbnail ? (
@@ -187,6 +200,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
               onClick={(e) => { e.preventDefault(); prev(); }}
               className={`${arrowClassName} right-14`}
               aria-label={copy.aria.previousSlide}
+              aria-disabled={isAnimating}
             >
               <ChevronLeft size={20} />
             </button>
@@ -195,6 +209,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
               onClick={(e) => { e.preventDefault(); next(); }}
               className={`${arrowClassName} right-3`}
               aria-label={copy.aria.nextSlide}
+              aria-disabled={isAnimating}
             >
               <ChevronRight size={20} />
             </button>
@@ -212,8 +227,10 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
                   e.preventDefault();
                   goTo(i, i > current ? "next" : "prev");
                 }}
-                className="w-8 h-6 flex items-center justify-center rounded-full"
+                className="w-8 h-6 flex items-center justify-center rounded-full aria-disabled:cursor-wait"
                 aria-label={copy.aria.goToSlide(i + 1)}
+                aria-current={i === current ? "true" : undefined}
+                aria-disabled={isAnimating}
               >
                 <span
                   className={`h-1.5 rounded-full transition-all duration-[var(--motion-feedback)] ${

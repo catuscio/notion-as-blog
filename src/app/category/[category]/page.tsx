@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { resolveListing, listingUrl, type ListingSearchParams } from "@/lib/listingState";
 import { notFound } from "next/navigation";
 import { FeedPageHeader } from "@/components/feed/FeedPageHeader";
 import { FeedPostList } from "@/components/feed/FeedPostList";
@@ -12,21 +12,32 @@ import { copy } from "@/config/copy";
 import type { Metadata } from "next";
 
 type Props = {
+  searchParams: Promise<ListingSearchParams>;
   params: Promise<{ category: string }>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function getCategoryData({ params, searchParams }: Props) {
   const { category } = await params;
   const cat = getCategoryBySlug(category);
-  if (!cat) return { title: copy.notFound.title };
+  if (!cat) notFound();
+
+  const posts = filterPostsByCategory(await getListedPosts(), cat.name);
+  const listing = resolveListing(posts, await searchParams, brand.postsPerPage);
+  if (!listing) notFound();
 
   const categoryUrl = `${brand.url}/category/${cat.slug}`;
-  const description = cat.description;
+  return { cat, posts, listing, categoryUrl };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { cat, posts, listing, categoryUrl } = await getCategoryData(props);
   return createListingMetadata({
     title: cat.name,
     socialTitle: `${cat.name} — ${brand.name}`,
-    description,
-    url: categoryUrl,
+    description: cat.description,
+    url: listingUrl(categoryUrl, listing),
+    page: listing.page,
+    robots: listing.tag || posts.length === 0 ? { index: false, follow: true } : undefined,
   });
 }
 
@@ -36,34 +47,25 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function CategoryPage({ params }: Props) {
-  const { category } = await params;
-  const cat = getCategoryBySlug(category);
-  if (!cat) notFound();
-
-  const allPosts = await getListedPosts();
-  const posts = filterPostsByCategory(allPosts, cat.name);
+export default async function CategoryPage(props: Props) {
+  const { cat, posts, listing, categoryUrl } = await getCategoryData(props);
   const { tags, authorsMap } = await getFeedData(posts);
-
-  const categoryUrl = `${brand.url}/category/${cat.slug}`;
 
   return (
     <div className="sg-content-limiter py-12">
-      <BlogJsonLd url={categoryUrl} name={`${cat.name} — ${brand.name}`} description={cat.description} />
+      <BlogJsonLd url={listingUrl(categoryUrl, listing)} name={`${cat.name} — ${brand.name}`} description={cat.description} />
       <BreadcrumbJsonLd items={[
         { name: copy.footer.home, url: brand.url },
         { name: cat.name, url: categoryUrl },
       ]} />
       <FeedPageHeader title={cat.name} count={posts.length} />
-      <Suspense>
-        <FeedPostList
-          posts={posts}
-          tags={tags}
-          authorsMap={authorsMap}
-          asLinks
-          allHref={`/category/${cat.slug}`}
-        />
-      </Suspense>
+      <FeedPostList
+        listing={listing}
+        tags={tags}
+        authorsMap={authorsMap}
+        asLinks
+        allHref={`/category/${cat.slug}`}
+      />
     </div>
   );
 }

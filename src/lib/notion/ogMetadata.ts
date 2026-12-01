@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { createHash } from "node:crypto";
 import { fetchPublicHttpUrl } from "@/lib/security/serverFetch";
 import type { NotionBlockWithChildren } from "./types";
 
@@ -18,7 +19,7 @@ export interface OgMetadata {
 const EMPTY: OgMetadata = { title: "", description: "", image: "", favicon: "", siteName: "" };
 
 function cacheFilePath(url: string): string {
-  const hash = Buffer.from(url).toString("base64url").slice(0, 64);
+  const hash = createHash("sha256").update(url).digest("hex");
   return path.join(CACHE_DIR, `${hash}.json`);
 }
 

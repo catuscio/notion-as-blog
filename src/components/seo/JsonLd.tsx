@@ -13,7 +13,7 @@ function serializeJsonLd(data: Record<string, unknown>) {
     .replace(/\u2029/g, "\\u2029");
 }
 
-function JsonLdScript({ data }: JsonLdProps) {
+export function JsonLdScript({ data }: JsonLdProps) {
   return (
     <script
       type="application/ld+json"
@@ -145,11 +145,11 @@ export function ArticleJsonLd({
   seriesUrl,
   positionInSeries,
 }: ArticleJsonLdProps) {
-  const authorObjects = authors.map((a) => ({
+  const authorObjects = authors.filter((a) => a.name.trim()).map((a) => ({
     "@type": "Person" as const,
     name: a.name,
     ...(a.url && { url: a.url }),
-    ...(a.image && { image: a.image }),
+    ...(a.image && { image: new URL(a.image, brand.url).href }),
     ...(a.jobTitle && { jobTitle: a.jobTitle }),
   }));
 
@@ -163,11 +163,12 @@ export function ArticleJsonLd({
         headline: title,
         description,
         url,
-        datePublished,
-        dateModified,
-        author,
+        ...(datePublished && { datePublished }),
+        ...(dateModified && { dateModified }),
+        ...(authorObjects.length > 0 && { author }),
+        inLanguage: brand.lang,
         publisher,
-        ...(image && { image }),
+        ...(image && { image: new URL(image, brand.url).href }),
         ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
         ...(wordCount && { wordCount }),
         ...(readingTimeMinutes && { timeRequired: `PT${readingTimeMinutes}M` }),
@@ -262,7 +263,7 @@ export function PersonJsonLd({
         "@type": "Person",
         name,
         url,
-        ...(image && { image }),
+        ...(image && { image: new URL(image, brand.url).href }),
         ...(jobTitle && { jobTitle }),
         ...(description && { description }),
         ...(sameAs && sameAs.length > 0 && { sameAs }),

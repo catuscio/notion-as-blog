@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
-export type ThemePreference = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+type ThemePreference = "light" | "dark" | "system";
+type ResolvedTheme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "theme";
+const THEME_STORAGE_KEY = "theme";
 const THEME_EVENT = "themechange";
 
 function isThemePreference(value: string | null): value is ThemePreference {
@@ -34,7 +34,7 @@ function applyResolvedTheme(resolvedTheme: ResolvedTheme) {
   document.documentElement.style.colorScheme = resolvedTheme;
 }
 
-export function setThemePreference(preference: ThemePreference) {
+function setThemePreference(preference: ThemePreference) {
   try {
     if (preference === "system") {
       window.localStorage.removeItem(THEME_STORAGE_KEY);
@@ -87,9 +87,5 @@ export function useThemePreference() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [preference, resolvedTheme] = snapshot.split(":") as [ThemePreference, ResolvedTheme];
 
-  const setPreference = useCallback((nextPreference: ThemePreference) => {
-    setThemePreference(nextPreference);
-  }, []);
-
-  return { preference, resolvedTheme, setPreference };
+  return { preference, resolvedTheme, setPreference: setThemePreference };
 }

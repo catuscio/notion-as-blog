@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { fetchPublicHttpUrl } from "@/lib/security/serverFetch";
+import { notionFileResponseHeaders } from "@/lib/security/fileResponse";
 import {
   hasValidNotionImageSignature,
   isAllowedNotionFileUrl,
@@ -10,6 +12,7 @@ export const dynamic = "force-dynamic";
 const MAX_SAFE_CACHE_SECONDS = 3300;
 const DEFAULT_CACHE_SECONDS = MAX_SAFE_CACHE_SECONDS;
 const DEFAULT_STALE_SECONDS = 60;
+const FILE_TRANSFER_TIMEOUT_MS = 5 * 60 * 1000;
 
 function notionImageCacheSeconds() {
   const value = Number(process.env.NOTION_IMAGE_CACHE_SECONDS);
@@ -33,19 +36,19 @@ function cacheHeaders() {
   return headers;
 }
 
-async function proxyFile(url: string) {
+async function proxyFile(url: string, signal: AbortSignal) {
   if (!isAllowedNotionFileUrl(url)) {
     return new NextResponse("Unsupported Notion file URL", { status: 400 });
   }
 
-  const response = await fetch(url);
-  if (!response.ok || !response.body) {
+  const response = await fetchPublicHttpUrl(url, { signal }, FILE_TRANSFER_TIMEOUT_MS);
+  if (!response?.ok || !response.body) {
+    await response?.body?.cancel();
     return new NextResponse("Failed to fetch Notion file", { status: 502 });
   }
 
-  const headers = cacheHeaders();
-  const contentType = response.headers.get("Content-Type");
-  if (contentType) headers.set("Content-Type", contentType);
+  const headers = notionFileResponseHeaders(response.headers.get("Content-Type"));
+  cacheHeaders().forEach((value, key) => headers.set(key, value));
 
   return new NextResponse(response.body, {
     status: 200,
@@ -62,7 +65,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = await resolveNotionImageUrl(searchParams);
-    return url ? proxyFile(url) : new NextResponse("Notion file not found", { status: 404 });
+    return url ? await proxyFile(url, request.signal) : new NextResponse("Notion file not found", { status: 404 });
   } catch (error) {
     console.error("[api/notion-image] Error:", error);
     return new NextResponse("Failed to resolve Notion file", { status: 502 });
