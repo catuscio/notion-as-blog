@@ -16,6 +16,7 @@ type Direction = "next" | "prev";
 
 export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
   const [current, setCurrent] = useState(0);
+  const [leadImageSettled, setLeadImageSettled] = useState(!posts[0]?.thumbnail);
   const [previous, setPrevious] = useState<number | null>(null);
   const regionRef = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState<Direction>("next");
@@ -161,7 +162,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
             }}
           >
             {/* Thumbnail */}
-            {p.thumbnail ? (
+            {p.thumbnail && (i === 0 || i === current || (isAnimating && i === previous) || leadImageSettled) ? (
               <Image
                 src={p.thumbnail}
                 alt={p.title}
@@ -170,6 +171,8 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
                 className="object-cover"
                 loading={i === 0 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "auto"}
+                onLoad={i === 0 ? () => setLeadImageSettled(true) : undefined}
+                onError={i === 0 ? () => setLeadImageSettled(true) : undefined}
               />
             ) : null}
 

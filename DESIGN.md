@@ -263,3 +263,5 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 ## Initial feed layout stability
 
 - Render the home post list in the initial server HTML. Do not wrap the complete feed in an empty Suspense fallback: delayed insertion moves the footer on mobile. Keep the search field’s existing fixed-size local loading placeholder.
+
+- Let the initial featured image finish loading (or fail) before mounting inactive slide images. A user-selected slide loads immediately. Preserve all slides, autoplay timing, transitions, and image quality; background slides must not compete with the first visible image.
