@@ -34,14 +34,14 @@ export function RecentPostsSection({
       <div className="sg-sticky-aside mt-8 lg:mt-0">
         <div className="sg-sticky-aside-main">
           <PostList posts={paginatedPosts} prioritizeFirstImage={prioritizeFirstImage} />
-          <PaginationNav
-            totalItems={posts.length}
-            itemsPerPage={brand.postsPerPage}
-            currentPage={currentPage}
-          />
         </div>
         <TagSidebar tags={tags} totalCount={posts.length} />
       </div>
+      <PaginationNav
+        totalItems={posts.length}
+        itemsPerPage={brand.postsPerPage}
+        currentPage={currentPage}
+      />
     </section>
   );
 }

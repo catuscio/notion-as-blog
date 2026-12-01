@@ -24,10 +24,12 @@ try {
   const prev = page.getByRole('button', { name: 'Previous slide', exact: true });
   await region.hover();
   const first = await active.getAttribute('href');
-  for (const [button, direction] of [[next, 'right'], [prev, 'left'], [next, 'right'], [prev, 'left']]) {
+  for (const [button, direction] of [[next, 'left'], [prev, 'right'], [next, 'left'], [prev, 'right']]) {
     const old = await active.getAttribute('href');
+    const order = await region.locator('a[aria-hidden]').evaluateAll(slides => slides.map(slide => slide.getAttribute('href')));
+    const expected = order[(order.indexOf(old) + (button === next ? 1 : -1) + order.length) % order.length];
     await button.click();
-    await expect(active).not.toHaveAttribute('href', old);
+    await expect(active).toHaveAttribute('href', expected);
     await expect(button).toBeDisabled();
     const motion = await region.evaluate(element => [...element.querySelectorAll('a[aria-hidden]')].map(slide => ({
       active: slide.getAttribute('aria-hidden') === 'false',
@@ -42,7 +44,7 @@ try {
     assert.equal(outgoing.frames.at(-1), direction === 'right' ? 'translateX(100%)' : 'translateX(-100%)');
     await expect(button).toBeEnabled();
     await expect(region.locator('[aria-current="true"]')).toHaveCount(1);
-    results.push({ arrow: direction, motion });
+    results.push({ arrow: button === next ? 'right/next' : 'left/previous', cardMovement: direction, expected, motion });
   }
   assert.equal(await active.getAttribute('href'), first);
   await next.focus();
@@ -68,6 +70,17 @@ try {
   await prev.click();
   await expect(active).toHaveAttribute('href', first);
   results.push({ keyboardAndReducedMotion: 'passed' });
+  await home();
+  await region.hover();
+  for (const [fromX, toX, step] of [[240, 100, 1], [100, 240, -1]]) {
+    const order = await region.locator('a[aria-hidden]').evaluateAll(slides => slides.map(slide => slide.getAttribute('href')));
+    const old = await active.getAttribute('href');
+    const expected = order[(order.indexOf(old) + step + order.length) % order.length];
+    await region.evaluate((element, x) => element.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [new Touch({ identifier: 2, target: element, clientX: x, clientY: 100 })] })), fromX);
+    await region.evaluate((element, x) => element.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [new Touch({ identifier: 2, target: element, clientX: x, clientY: 100 })] })), toX);
+    await expect(active).toHaveAttribute('href', expected);
+  }
+  results.push({ swipeDirection: 'left reveals next/right-hand card; right reveals previous/left-hand card' });
   // A cancelled gesture must release autoplay, even though touchend never fires.
   await home();
   await page.mouse.move(0, 0);
@@ -114,6 +127,30 @@ try {
       const filename = `${route === '/' ? 'home' : 'korean'}-${width}.png`;
       await page.screenshot({ path: new URL(filename, output).pathname, fullPage: true, animations: 'disabled' });
       results.push({ width, route, screenshot: filename, characterWrap: 'break-all', overflow: false });
+    }
+  }
+  for (const theme of ['light', 'dark']) {
+    await context.addInitScript(value => localStorage.setItem('theme', value), theme);
+    for (const width of [375, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of ['/', '/page/2', '/category/development?page=2']) {
+        await page.goto(base + route);
+        const pagination = page.getByRole('navigation', { name: 'Pagination', exact: true });
+        await expect(pagination).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const geometry = await pagination.evaluate(nav => {
+          const group = nav.getBoundingClientRect();
+          const first = nav.firstElementChild.getBoundingClientRect();
+          const last = nav.lastElementChild.getBoundingClientRect();
+          const limiter = nav.closest('.sg-content-limiter').getBoundingClientRect();
+          return { groupCenter: group.x + group.width / 2, controlsCenter: (first.left + last.right) / 2, contentCenter: limiter.x + limiter.width / 2, viewportCenter: innerWidth / 2 };
+        });
+        assert.ok(Math.abs(geometry.controlsCenter - geometry.contentCenter) <= 1, `${route}/${width}: pagination is not centered in the whole content area: ${JSON.stringify(geometry)}`);
+        await pagination.scrollIntoViewIfNeeded();
+        const filename = `pagination-${route === '/' ? 'home' : route.startsWith('/page/') ? 'page2' : 'archive'}-${theme}-${width}.png`;
+        await page.screenshot({ path: new URL(filename, output).pathname, animations: 'disabled' });
+        results.push({ route, theme, width, geometry, screenshot: filename });
+      }
     }
   }
   assert.deepEqual(errors, []);

@@ -220,7 +220,7 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 
 ## Featured slide direction
 
-- Next/autoplay reveals the next slide from the left and sends the outgoing slide to the right. Previous reverses the direction. A rightward swipe advances next; leftward swipe goes previous. Retain arrow keys, swipe, indicators, pause-on-focus/hover/touch and reduced-motion instant updates.
+- Next/right arrow/autoplay reveals the next slide from the right and sends the outgoing slide to the left. Previous/left arrow reverses the direction. A leftward swipe advances next; rightward swipe goes previous. Retain arrow keys, swipe, indicators, pause-on-focus/hover/touch and reduced-motion instant updates.
 - `--motion-slide: 500ms` governs both incoming and outgoing animations. Only transform/opacity change; no moving text within a slide. Keep inactive slides out of focus and accessibility order.
 - During a slide transition, navigation controls expose a disabled state. Cancelled touch gestures release the autoplay pause. Indicators expose the selected slide with `aria-current`.
 
@@ -240,3 +240,8 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 
 - ReadNext keeps its existing layout and three-link limit. Rank public posts by shared series, then shared tags, category and publication date; never include link-only, draft or private content. Do not treat two missing categories as a relationship.
 - Article hero images keep the 16:9 frame and loading priority while advertising the actual responsive article width with `sizes`. Person schema does not infer employment from publisher ownership; actual author roles remain source data.
+
+## Pagination alignment
+
+- Home and paginated-home navigation sit below the shared post-list/sidebar grid and center across the entire content limiter, not just the narrower post column. Archive pagination uses the same shared PaginationNav primitive and centers across its content area.
+- Verify the pagination group center against the containing content limiter at 375, 768 and 1280px, including page 1 and page 2.

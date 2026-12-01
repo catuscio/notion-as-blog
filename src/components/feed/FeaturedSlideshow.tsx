@@ -79,7 +79,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
         const dy = e.changedTouches[0].clientY - touchRef.current.y;
         touchRef.current = null;
         if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
-          if (dx > 0) { next(); } else { prev(); }
+          if (dx < 0) { next(); } else { prev(); }
         }
       }
       setTouching(false);
@@ -115,10 +115,10 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
   const slideClass = (i: number) => {
     if (i === current) {
       if (!isAnimating) return "opacity-100 pointer-events-auto";
-      return direction === "next" ? "ui-slide-in-right" : "ui-slide-in-left";
+      return direction === "next" ? "ui-slide-in-left" : "ui-slide-in-right";
     }
     if (isAnimating && i === previous) {
-      return `${direction === "next" ? "ui-slide-out-right" : "ui-slide-out-left"} pointer-events-none`;
+      return `${direction === "next" ? "ui-slide-out-left" : "ui-slide-out-right"} pointer-events-none`;
     }
     return "invisible opacity-0 pointer-events-none";
   };

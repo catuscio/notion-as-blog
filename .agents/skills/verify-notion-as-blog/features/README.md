@@ -16,6 +16,7 @@ This map describes five primary reader-facing features and a supplemental SEO re
 - [Reading](reading.md): Recent Posts, direct article reload, rendered blocks and About navigation.
 - [Browse](browse.md): category navigation and sidebar/direct tag links.
 - [Appearance](appearance.md): theme toggle, reload persistence and three responsive widths.
+- [Navigation geometry](navigation.md): hero next/previous direction, swipes and pagination centered across the full content width.
 - [SEO](seo.md): server pagination, canonical/noindex, schemas, public internal links and SSR fallbacks.
 - [Visibility](visibility.md): undiscoverable link-only content, permitted direct links, private/draft denial.
 
