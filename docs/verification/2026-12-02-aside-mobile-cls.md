@@ -23,12 +23,18 @@ The fixed original preview contains the feed before the footer, no pending bound
 
 Both isolated production builds passed. Application tests, TypeScript, and application lint passed; lint excludes ignored artifacts containing a one-off CommonJS OG probe from the earlier audit. Source review found no blocker. Aside browser verification and post-deployment measurements are recorded separately in retained artifacts.
 
-## Deployed CLS fix: three-run results
+## Deployed CLS fix: PSI submissions
 
-After b80ddec (original) and 5276b1d (personal), Aside ran three fresh official PSI reports per site. Median mobile/desktop Performance: original 100/100, personal 80/99. Original CLS was 0; personal median CLS was 0.001. Accessibility, best practices, and SEO medians were 100 for both profiles/sites. The remaining personal mobile LCP was 5.4 seconds under simulated throttling, so the CLS fix alone did not improve its overall Performance score.
+After b80ddec (original) and 5276b1d (personal), Aside submitted three official PSI analyses per site. Reports showed original mobile/desktop Performance 100/100 and personal results around 80/99, with original CLS 0 and personal CLS about 0.001. Accessibility, best practices, and SEO were 100. Matching capture times and identical metrics across later repeat submissions indicate possible PSI result reuse; these must not be treated as independent runs or statistically stable median evidence. Personal simulated mobile LCP remained about 5.4 seconds, so the CLS fix alone did not demonstrate an overall Performance improvement.
 
 ## Follow-up: featured image request scheduling
 
 Aside observed all five personal carousel images requested during initial loading despite four being marked lazy. Encoded resources totaled about 298 KiB; the live profile was warm, so zero transfer sizes do not prove cold bandwidth timings. The initial hero remained the sole buffered LCP candidate across autoplay. PSI resource discovery already passed (eager, high priority, initial HTML). Observed trace subparts and simulated Lighthouse LCP are different measurements and must not be equated.
 
 The follow-up delays mounting inactive images until the lead image finishes or fails. Selecting a slide loads it immediately, and an outgoing slide retains its image throughout animation. No autoplay timing, image quality, content, or animation is removed. Source review checked cached-load/error/no-image behavior; held-request and failed-image browser scenarios were not tested. The isolated fixture is text-only, so its screenshots validate that path, with production image ordering checked separately after deployment.
+
+## Image scheduling follow-up outcome
+
+The deployed image gate passed Aside checks: initial HTML contains one image while retaining all slide links; inactive image requests begin after the lead image finishes; next/right transitions and autoplay display complete images. Four live photo captures also passed independent visual review.
+
+Repeated root-URL PSI submissions for fff6c71/4cc71f3 reported original 100/100 and personal mobile 77 with desktop 99, but repeated timestamps/metrics suggested cached results. A distinct query on the same personal homepage, captured at 02:30 KST, reported mobile 85 (LCP 4.4 s, CLS 0) and desktop 99. This is one fresh result, not proof of a stable improvement. Subsequent prose wrapping changes require their own visual validation; no new Performance score is claimed for those changes.
