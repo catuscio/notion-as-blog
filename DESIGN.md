@@ -220,7 +220,7 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 
 ## Featured slide direction
 
-- Next/right arrow/autoplay reveals the next slide from the right and sends the outgoing slide to the left. Previous/left arrow reverses the direction. A leftward swipe advances next; rightward swipe goes previous. Retain arrow keys, swipe, indicators, pause-on-focus/hover/touch and reduced-motion instant updates.
+- Next/autoplay reveals the next slide from the right and sends the outgoing slide to the left. Previous reverses the direction. A leftward swipe advances next; rightward swipe goes previous. Retain arrow keys, swipe, indicators, pause-on-focus/hover/touch and reduced-motion instant updates.
 - `--motion-slide: 500ms` governs both incoming and outgoing animations. Only transform/opacity change; no moving text within a slide. Keep inactive slides out of focus and accessibility order.
 - During a slide transition, navigation controls expose a disabled state. Cancelled touch gestures release the autoplay pause. Indicators expose the selected slide with `aria-current`.
 
@@ -265,3 +265,7 @@ Mixed, but quiet: tonal shifts carry most structure, borders define reading/supp
 - Render the home post list in the initial server HTML. Do not wrap the complete feed in an empty Suspense fallback: delayed insertion moves the footer on mobile. Keep the search field’s existing fixed-size local loading placeholder.
 
 - Let the initial featured image finish loading (or fail) before mounting inactive slide images. A user-selected slide loads immediately. Preserve all slides, autoplay timing, transitions, and image quality; background slides must not compete with the first visible image.
+
+## Featured banner controls
+
+- Do not render previous/next arrow buttons. Keep indicators, keyboard arrow navigation, swipe, autoplay and pause behavior. Text-only slides use standard padding without reserving space for removed controls.

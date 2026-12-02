@@ -20,17 +20,18 @@ try {
   await home();
   const region = page.getByRole('region', { name: 'Featured posts' });
   const active = region.locator('a[aria-hidden="false"]');
-  const next = page.getByRole('button', { name: 'Next slide', exact: true });
-  const prev = page.getByRole('button', { name: 'Previous slide', exact: true });
+  await expect(region.locator('button[aria-label="Next slide"], button[aria-label="Previous slide"]')).toHaveCount(0);
+  const settle = () => expect.poll(() => active.evaluate(e => getComputedStyle(e).animationName)).toBe('none');
   await region.hover();
   const first = await active.getAttribute('href');
-  for (const [button, direction] of [[next, 'left'], [prev, 'right'], [next, 'left'], [prev, 'right']]) {
+  for (const [key, direction] of [['ArrowRight', 'left'], ['ArrowLeft', 'right'], ['ArrowRight', 'left'], ['ArrowLeft', 'right']]) {
     const old = await active.getAttribute('href');
     const order = await region.locator('a[aria-hidden]').evaluateAll(slides => slides.map(slide => slide.getAttribute('href')));
-    const expected = order[(order.indexOf(old) + (button === next ? 1 : -1) + order.length) % order.length];
-    await button.click();
+    const expected = order[(order.indexOf(old) + (key === 'ArrowRight' ? 1 : -1) + order.length) % order.length];
+    await region.focus();
+    await page.keyboard.press(key);
     await expect(active).toHaveAttribute('href', expected);
-    await expect(button).toBeDisabled();
+    await expect(region.locator('button').first()).toHaveAttribute('aria-disabled', 'true');
     const motion = await region.evaluate(element => [...element.querySelectorAll('a[aria-hidden]')].map(slide => ({
       active: slide.getAttribute('aria-hidden') === 'false',
       frames: slide.getAnimations().flatMap(a => a.effect.getKeyframes().map(f => f.transform?.replace('translate(', 'translateX('))),
@@ -42,32 +43,24 @@ try {
     assert.equal(outgoing.name, `slide-out-${direction}`);
     assert.equal(incoming.frames[0], direction === 'right' ? 'translateX(-100%)' : 'translateX(100%)');
     assert.equal(outgoing.frames.at(-1), direction === 'right' ? 'translateX(100%)' : 'translateX(-100%)');
-    await expect(button).toBeEnabled();
+    await settle();
     await expect(region.locator('[aria-current="true"]')).toHaveCount(1);
-    results.push({ arrow: button === next ? 'right/next' : 'left/previous', cardMovement: direction, expected, motion });
+    results.push({ keyboard: key === 'ArrowRight' ? 'right/next' : 'left/previous', cardMovement: direction, expected, motion });
   }
   assert.equal(await active.getAttribute('href'), first);
-  await next.focus();
-  await page.keyboard.press('Enter');
-  await expect(next).toBeEnabled();
-  await expect(next).toBeFocused();
-  await page.keyboard.press('Space');
-  await expect(next).toBeEnabled();
-  await expect(next).toBeFocused();
-  await expect(active).toHaveAttribute('href', first);
   await region.focus();
   await page.keyboard.press('ArrowRight');
   await expect(active).not.toHaveAttribute('href', first);
-  await expect(next).toBeEnabled();
+  await settle();
   await page.keyboard.press('ArrowLeft');
   await expect(active).toHaveAttribute('href', first);
-  await expect(prev).toBeEnabled();
+  await settle();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await next.click();
+  await page.keyboard.press('ArrowRight');
   await expect(active).not.toHaveAttribute('href', first);
-  await expect(next).toBeEnabled();
+  await settle();
   assert.equal(await active.evaluate(e => getComputedStyle(e).animationName), 'none');
-  await prev.click();
+  await page.keyboard.press('ArrowLeft');
   await expect(active).toHaveAttribute('href', first);
   results.push({ keyboardAndReducedMotion: 'passed' });
   await home();

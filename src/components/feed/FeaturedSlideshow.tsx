@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CategoryBadge } from "@/components/common/CategoryBadge";
 import { brand } from "@/config/brand";
 import { copy } from "@/config/copy";
@@ -110,8 +109,6 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
 
   const hasImages = posts.some((post) => post.thumbnail);
   const currentHasImage = Boolean(posts[current]?.thumbnail);
-  const arrowClassName =
-    `absolute top-4 z-10 w-10 h-10 rounded-full ${currentHasImage ? "bg-black/50 hover:bg-black/70 text-white" : "bg-background hover:bg-muted text-foreground"} flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 ${currentHasImage ? "focus-visible:ring-white" : "focus-visible:ring-ring"} transition-opacity duration-[var(--motion-feedback)] aria-disabled:opacity-50 aria-disabled:cursor-wait`;
 
   const slideClass = (i: number) => {
     if (i === current) {
@@ -180,7 +177,7 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
             {p.thumbnail && <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10" />}
 
             {/* Text content */}
-            <div className={p.thumbnail ? "absolute bottom-0 left-0 right-0 p-6 pb-10 md:p-10 text-white" : `${hasImages ? "absolute inset-0 flex flex-col justify-center bg-background" : "relative"} p-6 pt-16 pb-10 md:p-10 md:pt-16 md:pr-24`}>
+            <div className={p.thumbnail ? "absolute bottom-0 left-0 right-0 p-6 pb-10 md:p-10 text-white" : `${hasImages ? "absolute inset-0 flex flex-col justify-center bg-background" : "relative"} p-6 pb-10 md:p-10`}>
               <div className="flex items-center gap-3 mb-3">
                 {p.category && <CategoryBadge category={p.category} />}
               </div>
@@ -195,30 +192,6 @@ export function FeaturedSlideshow({ posts }: { posts: ContentItem[] }) {
             </div>
           </Link>
         ))}
-
-        {/* Prev / Next arrows */}
-        {total > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={(e) => { e.preventDefault(); prev(); }}
-              className={`${arrowClassName} right-14`}
-              aria-label={copy.aria.previousSlide}
-              aria-disabled={isAnimating}
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => { e.preventDefault(); next(); }}
-              className={`${arrowClassName} right-3`}
-              aria-label={copy.aria.nextSlide}
-              aria-disabled={isAnimating}
-            >
-              <ChevronRight size={20} />
-            </button>
-          </>
-        )}
 
         {/* Indicators */}
         {total > 1 && (
